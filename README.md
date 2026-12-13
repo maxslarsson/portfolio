@@ -10,7 +10,7 @@ pnpm build     # output in dist/
 pnpm preview   # serve the build locally
 ```
 
-Projects are Markdown files in `src/content/projects/`.
+Projects are Markdown or MDX files in `src/content/projects/`.
 
 ## Deploying
 

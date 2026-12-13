@@ -1,0 +1,49 @@
+---
+import BarChart from "./BarChart.astro"
+import { flashMiB, formatMiB, imageSizesMiB, markId, mib, share } from "@/lib/charts/fill-station"
+import { imageFill, muted, track } from "@/lib/charts/theme"
+
+const image = imageSizesMiB["2026–27"].image
+const rest = flashMiB - image
+const ofFlash = (size: number) => `${share(size, flashMiB)} of the ${mib(flashMiB)} flash`
+---
+
+<BarChart
+  chart="fill-station-flash"
+  caption={`This year’s image on the board’s ${mib(flashMiB)} of flash`}
+  barHeight={28}
+  scale={flashMiB}
+  rows={[{ name: "Flash", value: `${formatMiB(image)} of ${mib(flashMiB)}` }]}
+  stacks={[
+    {
+      name: "Whole image",
+      color: imageFill,
+      segments: [
+        {
+          id: markId("2026–27", "image"),
+          title: "Whole image, 2026–27",
+          value: mib(image),
+          details: [ofFlash(image)],
+          size: image,
+          label: share(image, flashMiB),
+          labelColor: "#0b0b0b",
+        },
+      ],
+    },
+    {
+      name: "Rest of the flash",
+      color: track,
+      segments: [
+        {
+          id: "rest",
+          title: "Rest of the flash",
+          value: mib(rest),
+          details: [ofFlash(rest), "The bootloaders and unused space"],
+          size: rest,
+          label: mib(rest),
+          labelColor: muted,
+        },
+      ],
+    },
+  ]}
+/>
