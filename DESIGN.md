@@ -162,7 +162,7 @@ The drawing rejects the dark developer portfolio and the cream-vellum title-bloc
 Ink and graphite on cool bond paper, with amber kept for live signal.
 
 ### Primary
-- **Drawing Ink** (#15181a): all linework, lettering and prose; the fill of the current sheet's flag; the selection background; the focus outline; the ink pixels of the dithered reference photo. 16.4:1 on paper.
+- **Drawing Ink** (#15181a): all linework, lettering and prose; the fill of the current sheet's flag; the selection background; the focus outline; 16.4:1 on paper.
 
 ### Secondary
 - **Graphite** (#4b5458): annotation. Title-block and table field labels, pin numbers, plug designators beside titles, dates, reading times and sheet numbers in harness meta, tag lists, net names, "Ref photo", the role sub-line, the scrollbar thumb. 7.1:1 on paper, so it is legible text, not a disabled tint.
@@ -176,7 +176,7 @@ Ink and graphite on cool bond paper, with amber kept for live signal.
 ### Named Rules
 **The Live Net Rule.** Amber appears only while a net is live, under `:hover`, `:focus-visible` or `:focus-within`, and only on strokes: borders, SVG strokes, underlines and the dashed flow. No glyph is ever amber and no area is ever filled with it. With the pointer off the page and nothing focused, the linework holds no amber at all.
 
-**The Print Rule.** The drawing is printed in ink and graphite on paper. Tints, washes, opacity and color gradients do not exist; `linear-gradient` appears only as a way to draw a stroke (zone ticks, flow dashes, a bus segment split at its tap). Evidence media (the cold flow video, write-up screenshots, project thumbnails) keep their own color inside a thin ink frame. Only the unit's reference photo is reduced to ink.
+**The Print Rule.** The drawing is printed in ink and graphite on paper. Tints, washes, opacity and color gradients do not exist; `linear-gradient` appears only as a way to draw a stroke (zone ticks, flow dashes, a bus segment split at its tap). Evidence media (the cold flow video, write-up screenshots, project thumbnails) keep their own color inside a thin ink frame. Only the unit's reference photo is shown in grayscale.
 
 ## Typography
 
@@ -237,7 +237,7 @@ The drawing is flat. Hierarchy comes from three line weights on `:root` and from
 
 Corners are square everywhere. The only round forms are drawn features: four mounting holes on the unit (9px circles crossed by a 15px thin crosshair) and the open wire end on the 404 (a 14px circle). An off-sheet flag is a rectangle closed by a pointed end, drawn as an SVG path with `vector-effect: non-scaling-stroke` so the point keeps the medium weight at any height. A harness plug is a 34 by 22 SVG backshell: tapered entry, body rectangle, latch line. The write-up action arrow is a line and a filled triangle in `currentColor`.
 
-Images sit in a thin ink frame. The reference photo is printed from `src/assets/headshot.png` by `scripts/dither-headshot.mjs`: cropped to head and shoulders, resized to 400px wide with Lanczos and sharpened, luminance ramped (black 0.1, white 0.9, gamma 1.25), the neutral mid-grey stairwell (tested everywhere but the face, where cool-lit skin is just as grey) and everything outside a soft head-and-shoulders mask lifted to white, then Floyd-Steinberg error diffusion to 1 bit, with ink pixels in #15181a and the rest transparent so the paper shows through. At its desktop size on a 2x screen each dot lands on about one device pixel, and the browser smooths it when it shrinks. The output, `src/assets/headshot-print.png`, is a two-color palette PNG.
+Images sit in a thin ink frame. The reference photo is `src/assets/headshot.png`, unedited, served by Astro's `<Image>` at 1x and 2x and turned grayscale with `filter: grayscale(1)`.
 
 ## Components
 
@@ -299,7 +299,6 @@ Global `:focus-visible` is a 2px ink outline at 3px offset (flags 4px, harness b
 - **Do** light a run by switching `--line`, `--trunk` or the bus segment variables to `--color-live`, pairing every `:hover` with `:focus-visible` or `:focus-within`.
 - **Do** gate any looping or travelling motion, and smooth scrolling, on `prefers-reduced-motion: no-preference`.
 - **Do** frame evidence media (screenshots, video, thumbnails) in a thin ink line and leave their color alone.
-- **Do** regenerate the reference photo with `scripts/dither-headshot.mjs` instead of editing `headshot-print.png`.
 - **Do** keep `data-contact-link` and `data-contact-method` on every contact anchor (Pinout pins with a `contactMethod`).
 - **Do** keep `data-project-link` and `data-project-id` on every link to a write-up, and `data-source="home"` on those on the home page (Harness `source="home"` and the page's `write()` helper).
 - **Do** keep `data-event` on write-up demo and source links inside `[data-project-actions]`, with `data-project-id` on the write-up sheet's wrapper so `captureProjectEvent` can find the project.

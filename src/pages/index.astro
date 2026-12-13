@@ -1,6 +1,6 @@
 ---
 import coldFlowPoster from "@/assets/ground-software-poster.jpg"
-import print from "@/assets/headshot-print.png"
+import headshot from "@/assets/headshot.png"
 import Flag from "@/components/sheet/Flag.astro"
 import Harness from "@/components/sheet/Harness.astro"
 import Pinout from "@/components/sheet/Pinout.astro"
@@ -9,6 +9,7 @@ import SheetIndex from "@/components/sheet/SheetIndex.astro"
 import TitleBlock from "@/components/sheet/TitleBlock.astro"
 import ViewVideo from "@/components/sheet/ViewVideo.astro"
 import { CONTACT, OUTSIDE_OF_WORK, SITE } from "@/consts"
+import { Image } from "astro:assets"
 import PageLayout from "@/layouts/PageLayout.astro"
 import { getDrawingSet, SHEETS } from "@/lib/drawing"
 
@@ -45,7 +46,7 @@ const launchLinks = ["WebSocket", "gRPC", "Nitrous fill line"]
           <span class="hole" aria-hidden="true"></span>
           <span class="hole" aria-hidden="true"></span>
           <figure class="ref">
-            <img src={print.src} width={print.width} height={print.height} alt="Max Larsson" />
+            <Image src={headshot} alt="Max Larsson" width={240} densities={[1, 2]} loading="eager" />
             <figcaption class="lettering">View A <span>Ref photo</span></figcaption>
           </figure>
           <h1 class="lettering name">Max<br />Larsson</h1>
@@ -224,6 +225,7 @@ const launchLinks = ["WebSocket", "gRPC", "Nitrous fill line"]
     width: 100%;
     height: auto;
     border: var(--thin) solid var(--color-ink);
+    filter: grayscale(1);
   }
 
   .ref figcaption {
