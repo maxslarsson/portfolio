@@ -1,18 +1,21 @@
 <script>
   import posthog from "posthog-js"
 
-  posthog.init("phc_yBzYk5JyLg4EbJsifWPp7YrL7rE44hCmBLwLPTLV4pzp", {
-    api_host: "https://p.maxlarsson.dev",
-    defaults: "2026-08-30",
-    capture_pageview: "history_change",
-    logs: {
-      serviceName: "portfolio-web",
-      environment: import.meta.env.DEV ? "development" : "production",
-    },
-    capture_exceptions: {
-      capture_unhandled_errors: true,
-      capture_unhandled_rejections: true,
-      capture_console_errors: false,
-    },
-  });
+  // previews and local dev never initialize, which turns every posthog.capture into a no-op
+  if (location.hostname === new URL(import.meta.env.SITE).hostname) {
+    posthog.init("phc_yBzYk5JyLg4EbJsifWPp7YrL7rE44hCmBLwLPTLV4pzp", {
+      api_host: "https://p.maxlarsson.dev",
+      defaults: "2026-08-30",
+      capture_pageview: "history_change",
+      logs: {
+        serviceName: "portfolio-web",
+        environment: "production",
+      },
+      capture_exceptions: {
+        capture_unhandled_errors: true,
+        capture_unhandled_rejections: true,
+        capture_console_errors: false,
+      },
+    })
+  }
 </script>
