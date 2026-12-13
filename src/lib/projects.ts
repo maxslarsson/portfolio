@@ -18,6 +18,7 @@ export interface ProjectAction {
   label: string
   icon: string
   event: "project_demo_clicked" | "project_repository_clicked"
+  variant: "primary" | "outline"
 }
 
 const YOUTUBE_HOSTS = new Set(["youtu.be", "youtube.com", "www.youtube.com"])
@@ -31,6 +32,7 @@ export function projectActions({ demoUrl, demoLabel, repoUrl }: ProjectData): Pr
       label: demoLabel ?? (youtube ? "Watch the demo on YouTube" : "Open the live site"),
       icon: youtube ? "akar-icons:youtube-fill" : "akar-icons:globe",
       event: "project_demo_clicked",
+      variant: "primary",
     })
   }
   if (repoUrl) {
@@ -40,6 +42,7 @@ export function projectActions({ demoUrl, demoLabel, repoUrl }: ProjectData): Pr
       label: github ? "View the source on GitHub" : "View the source code",
       icon: github ? "akar-icons:github-fill" : "akar-icons:link-out",
       event: "project_repository_clicked",
+      variant: "outline",
     })
   }
   return actions
