@@ -8,17 +8,8 @@
   --default-transition-duration: 300ms;
   --default-transition-timing-function: ease-in-out;
 
-  /* staggered by setting --i on each element */
-  --animate-fade-up: fade-up 1s ease calc(var(--i, 0) * 150ms) both;
   --animate-twinkle: twinkle 2s ease-in-out forwards;
   --animate-meteor: meteor 3s ease-in-out forwards;
-
-  @keyframes fade-up {
-    from {
-      opacity: 0;
-      transform: translateY(50px);
-    }
-  }
 
   @keyframes twinkle {
     0% {
@@ -46,6 +37,18 @@
     100% {
       opacity: 0;
       transform: translateY(0);
+    }
+  }
+}
+
+/* inline so var(--i) resolves on each element instead of once on :root, where it is always 0 */
+@theme inline {
+  --animate-fade-up: fade-up 1s ease calc(var(--i, 0) * 150ms) both;
+
+  @keyframes fade-up {
+    from {
+      opacity: 0;
+      transform: translateY(50px);
     }
   }
 }
