@@ -1,7 +1,9 @@
 ---
 title: "Flick"
 summary: "A statically typed programming language with a compiler written in Rust, an LLVM backend, and a browser sandbox for running it."
+order: 3
 date: 2024-09-21
+thumbnail: ../../assets/thumbnails/flick.png
 tags:
   - Rust
   - LLVM
