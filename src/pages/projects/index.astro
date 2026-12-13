@@ -1,25 +1,79 @@
 ---
-import ArrowCard from "@/components/ArrowCard.astro"
-import Container from "@/components/Container.astro"
+import Flag from "@/components/sheet/Flag.astro"
+import Harness from "@/components/sheet/Harness.astro"
+import Sheet from "@/components/sheet/Sheet.astro"
+import SheetIndex from "@/components/sheet/SheetIndex.astro"
+import TitleBlock from "@/components/sheet/TitleBlock.astro"
 import PageLayout from "@/layouts/PageLayout.astro"
-import { getProjects } from "@/lib/projects"
+import { getDrawingSet, SHEETS } from "@/lib/drawing"
 
-const projects = await getProjects()
+const { plugs, of } = await getDrawingSet()
 const description = "Embedded systems, compilers, and apps I have built."
 ---
 
 <PageLayout title="Projects" description={description}>
-  <Container class="pt-36 pb-16">
-    <div class="motion-safe:animate-fade-up">
-      <h1 class="mt-2 text-3xl font-semibold text-white">Projects</h1>
-      <p class="mt-1">{description}</p>
-    </div>
-    <ul class="mt-10 space-y-4 motion-safe:animate-fade-up" style="--i: 1">
-      {projects.map((project) => (
-        <li>
-          <ArrowCard project={project} />
-        </li>
-      ))}
-    </ul>
-  </Container>
+  <div class="set">
+    <Sheet label="Sheet 3: Projects" zoneLetters={["F", "E", "D", "C", "B", "A"]}>
+      <div class="s3">
+        <SheetIndex current="harness" />
+        <header>
+          <h1 class="lettering">Projects</h1>
+          <p>{description}</p>
+        </header>
+        <Harness plugs={plugs} detail>
+          <div slot="head" class="from">
+            <Flag href={SHEETS.unit.href} to={`SH ${SHEETS.unit.n}`} direction="in">From A1-J2</Flag>
+          </div>
+        </Harness>
+        <div class="tb"><TitleBlock title="Projects" sheet={SHEETS.harness.n} of={of} /></div>
+      </div>
+    </Sheet>
+  </div>
 </PageLayout>
+
+<style>
+  .set {
+    padding: 8px;
+  }
+
+  .s3 {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 32px;
+  }
+
+  h1 {
+    margin: 0;
+    font-size: clamp(56px, 9vw, 120px);
+    line-height: 0.9;
+  }
+
+  header p {
+    margin: 14px 0 0;
+    font-size: 17px;
+    line-height: 1.5;
+  }
+
+  .from {
+    margin-left: -4px;
+  }
+
+  @media (min-width: 1024px) {
+    .set {
+      padding: 14px;
+    }
+    .s3 {
+      grid-template-columns: minmax(0, 1fr) minmax(320px, 0.42fr);
+      grid-template-areas:
+        "index index"
+        "head  head"
+        "harness harness"
+        ".     tb";
+      column-gap: 48px;
+    }
+    .s3 > :global(nav) { grid-area: index; }
+    header { grid-area: head; }
+    .s3 > :global(.wire-harness) { grid-area: harness; max-width: 1040px; }
+    .tb { grid-area: tb; }
+  }
+</style>

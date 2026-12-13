@@ -1,92 +1,720 @@
 ---
-import { Image } from "astro:assets"
-import { Icon } from "astro-icon/components"
-import headshot from "@/assets/headshot.png"
-import Galaxy from "@/components/Galaxy.astro"
-import { SITE, SOCIALS } from "@/consts"
+import coldFlowPoster from "@/assets/ground-software-poster.jpg"
+import print from "@/assets/headshot-print.png"
+import Flag from "@/components/sheet/Flag.astro"
+import Harness from "@/components/sheet/Harness.astro"
+import Pinout from "@/components/sheet/Pinout.astro"
+import Sheet from "@/components/sheet/Sheet.astro"
+import SheetIndex from "@/components/sheet/SheetIndex.astro"
+import TitleBlock from "@/components/sheet/TitleBlock.astro"
+import ViewVideo from "@/components/sheet/ViewVideo.astro"
+import { CONTACT, OUTSIDE_OF_WORK, SITE } from "@/consts"
 import PageLayout from "@/layouts/PageLayout.astro"
+import { getDrawingSet, SHEETS } from "@/lib/drawing"
 
+const { plugs, of } = await getDrawingSet()
+const write = (id: string) => ({ href: `/projects/${id}`, "data-project-link": "", "data-project-id": id, "data-source": "home" })
 
+const launchSystem = [
+  { name: "Operator laptops", body: "Any browser on the team network. Commands need the operator password." },
+  {
+    name: "Ground software",
+    body: "One web app for about 75 telemetry channels, commands, and launch procedures. We used it to fill and launch our rocket at the Intercollegiate Rocket Engineering Competition in June 2025.",
+    project: "ground-software",
+  },
+  {
+    name: "Fill station",
+    body: "A custom Linux image built with Nix that boots from 64 MiB of flash, replacing the Raspberry Pi that crashed at random during the 2025 competition.",
+    project: "embedded-linux",
+  },
+  { name: "Rocket", body: "Sends telemetry back to the ground computer over its radio link." },
+]
+const launchLinks = ["WebSocket", "gRPC", "Nitrous fill line"]
 ---
 
 <PageLayout>
-  <Galaxy />
+  <div class="set">
+    <Sheet label="Sheet 1: Max Larsson" zoneLetters={["D", "C", "B", "A"]} class="first">
+      <div class="s1">
+        <div class="index"><SheetIndex current="unit" /></div>
 
-  <section class="relative min-h-svh w-full">
-    <!-- top offsets put the horizon in the gap between the headshot and the prose; keep in sync with the content's top padding -->
-    <div class="absolute inset-0 top-53 overflow-hidden md:top-73">
-      <div class="absolute top-0 left-1/2 aspect-square min-h-svh w-[250vw] -translate-x-1/2 rounded-full bg-linear-to-b from-0% to-transparent to-5% p-px from-white/75">
-        <div class="flex size-full justify-center overflow-hidden rounded-full p-px bg-black">
-          <div class="h-20 w-full rounded-full blur-3xl bg-white/25"></div>
+        <div class="unit">
+          <span class="refdes code" aria-hidden="true">A1</span>
+          <span class="hole" aria-hidden="true"></span>
+          <span class="hole" aria-hidden="true"></span>
+          <span class="hole" aria-hidden="true"></span>
+          <span class="hole" aria-hidden="true"></span>
+          <figure class="ref">
+            <img src={print.src} width={print.width} height={print.height} alt="Max Larsson" />
+            <figcaption class="lettering">View A <span>Ref photo</span></figcaption>
+          </figure>
+          <h1 class="lettering name">Max<br />Larsson</h1>
+          <div class="info">
+            <p class="lettering role">{SITE.tagline}</p>
+            <p class="lettering sub">Cornell CS senior</p>
+          </div>
         </div>
-      </div>
-    </div>
-    <div class="relative mx-auto w-full max-w-(--breakpoint-sm) px-5 pt-24 pb-16 md:pt-28">
-      <div class="flex items-center gap-5 md:gap-8 motion-safe:animate-fade-up">
-        <!-- same 1px gradient rim as the horizon above -->
-        <div class="shrink-0 rounded-full bg-linear-to-b from-white/75 to-transparent p-px">
-          <Image
-            src={headshot}
-            alt={SITE.title}
-            width={176}
-            densities={[1, 2]}
-            loading="eager"
-            class="size-28 rounded-full object-cover object-[50%_20%] md:size-44"
-          />
-        </div>
-        <div>
-          <p class="text-lg font-semibold opacity-75 md:text-xl lg:text-2xl">Hello, I am</p>
-          <h1 class="text-2xl font-bold uppercase md:text-3xl lg:text-4xl text-white">{SITE.title}</h1>
-        </div>
-      </div>
 
-      <article class="prose mt-14 max-w-none prose-invert motion-safe:animate-fade-up" style="--i: 1">
-        <p>
-          I'm a senior at Cornell University studying computer science. I work on embedded software that is deployed
-          everywhere.
-        </p>
-        <p>
-          I am currently working on the flight software platform team at <a href="https://www.anduril.com" target="_blank">Anduril Industries</a>,
-          focused on scaling embedded systems across vehicles and programs. Before that I interned
-          at <a href="https://www.northwoodspace.io" target="_blank">Northwood Space</a>, where I built software-in-the-loop
-          testing for their phased array antennas. I was also Software Subteam Lead for Cornell Rocketry, where I built our ground
-          support software, including a custom Linux build that controls nitrous loading before launch.
-        </p>
-        <p>
-          My expertise is centered on C++, Rust, Python, Nix, and the architecture of mission-critical,
-          resource-constrained systems. I've written my own programming language and compiler in Rust,
-          and a minimal embedded Linux distribution built on NixOS module conventions.
-        </p>
-        <p>Outside of work I play soccer, rock climb, grill, and watch Formula 1.</p>
-      </article>
+        <section class="notes on-bus" aria-labelledby="notes">
+          <h2 id="notes" class="lettering">Notes:</h2>
+          <ol>
+            <li>I'm a senior at Cornell University studying computer science, and I write embedded software for things that fly.</li>
+            <li>
+              Right now I'm on the flight software platform team at <a class="link" href="https://www.anduril.com" target="_blank">Anduril Industries</a>, scaling embedded systems across vehicles and programs.
+            </li>
+            <li>
+              Before that I interned at <a class="link" href="https://www.northwoodspace.io" target="_blank">Northwood Space</a>, where I built software-in-the-loop testing for their phased array antennas.
+            </li>
+            <li>I've also written <a class="link" {...write("flick")}>my own programming language and compiler</a> in Rust.</li>
+          </ol>
+        </section>
 
-      <div class="-ml-2 mt-6 flex flex-wrap gap-1 motion-safe:animate-fade-up" style="--i: 2">
-        {SOCIALS.map(({ name, icon, href }) => (
-          <a
-            href={href}
-            target={href.startsWith("http") ? "_blank" : undefined}
-            aria-label={name}
-            data-contact-link
-            data-contact-method={name}
-            class="size-10 rounded-full p-2 transition hover:bg-white/20 hover:text-white"
-          >
-            <Icon name={icon} class="size-full" />
-          </a>
-        ))}
+        <div class="iface j2 on-bus">
+          <span class="entry" aria-hidden="true"><span class="stub"></span></span>
+          <Harness plugs={plugs} source="home">
+            <p slot="head" class="iface-name"><span class="code">A1-J2</span> <span class="lettering">Projects</span></p>
+          </Harness>
+          <div class="cont"><Flag href={SHEETS.harness.href} to={`SH ${SHEETS.harness.n}`}>All projects</Flag></div>
+        </div>
+
+        <div class="iface j1 on-bus">
+          <span class="entry" aria-hidden="true"><span class="stub"></span></span>
+          <Pinout designator="A1-J1" name="Contact" pins={CONTACT} />
+        </div>
+
+        <div class="iface j3 on-bus">
+          <span class="entry" aria-hidden="true"><span class="stub"></span></span>
+          <Flag href={SHEETS.outside.href} to={`SH ${SHEETS.outside.n}`}><span class="code">A1-J3</span> Outside of work</Flag>
+        </div>
+
+        <div class="tb"><TitleBlock title={SITE.title} sheet={SHEETS.unit.n} of={of} /></div>
       </div>
-    </div>
-  </section>
+    </Sheet>
+
+    <Sheet id="cornell" label="Sheet 2: Cornell" zoneLetters={["D", "C", "B", "A"]}>
+      <div class="s2">
+        <h2 class="lettering sheet-title">Cornell</h2>
+
+        <table class="education">
+          <caption class="lettering">Education</caption>
+          <tbody>
+            <tr><th scope="row">Degree</th><td class="lettering">Bachelor of Science in Computer Science</td></tr>
+            <tr><th scope="row">College</th><td class="lettering">Cornell Engineering</td></tr>
+            <tr><th scope="row">Minor</th><td class="lettering">Electrical and Computer Engineering</td></tr>
+          </tbody>
+        </table>
+
+        <section class="rocketry" aria-labelledby="rocketry">
+          <h3 id="rocketry" class="lettering">Cornell Rocketry <span class="role-note">Software Subteam Lead</span></h3>
+
+          <figure class="view-b">
+            <ViewVideo src="/videos/ground-software.mp4" poster={coldFlowPoster} alt="Drone and pad camera footage of a cold flow test in the snow, next to the telemetry dashboard showing tank pressure dropping as the main valve opens" />
+            <figcaption>
+              <span class="lettering">View B</span>
+              Cold flow test, February 2025: drone and pad cameras beside the live dashboard I built, as the main valve opens and tank pressure falls.
+            </figcaption>
+          </figure>
+
+          <div class="launch">
+            <p class="legend lettering">Heavy outline: built by me</p>
+            <ol class="system" aria-label="The launch system, from operator to rocket">
+              {
+                launchSystem.map(({ name, body, project }, i) => (
+                  <li>
+                    <div class:list={["box", { built: project }]}>
+                      <p class="lettering box-name">{name}</p>
+                      <p class="box-body">{body}</p>
+                      {project && (
+                        <a class="link lettering read" {...write(project)}>
+                          Read the write-up<span class="sr-only"> on the {name.toLowerCase()}</span>
+                        </a>
+                      )}
+                    </div>
+                    {launchLinks[i] && (
+                      <p class="net code">
+                        <span>{launchLinks[i]}</span>
+                      </p>
+                    )}
+                  </li>
+                ))
+              }
+            </ol>
+          </div>
+        </section>
+
+        <div class="tb"><TitleBlock title="Cornell" sheet={SHEETS.cornell.n} of={of} /></div>
+      </div>
+    </Sheet>
+
+    <Sheet id="outside-of-work" label="Sheet 3: Outside of work" zoneLetters={["B", "A"]}>
+      <div class="s3">
+        <div class="from"><Flag href={SHEETS.unit.href} to={`SH ${SHEETS.unit.n}`} direction="in">From A1-J3</Flag></div>
+        <div class="j3-pins">
+          <Pinout designator="A1-J3" name="Outside of work" headers={["Pin", "Function"]} pins={OUTSIDE_OF_WORK.map((signal) => ({ signal }))} />
+        </div>
+        <div class="tb"><TitleBlock title="Outside of work" sheet={SHEETS.outside.n} of={of} /></div>
+      </div>
+    </Sheet>
+  </div>
 </PageLayout>
 
-<script>
-  import posthog from "posthog-js"
+<style>
+  .set {
+    display: grid;
+    gap: 10px;
+    padding: 8px;
+  }
 
-  document.querySelectorAll<HTMLAnchorElement>("[data-contact-link]").forEach((link) => {
-    link.addEventListener("click", () => {
-      const contactMethod = link.dataset.contactMethod
-      if (!contactMethod) return
+  /* ---------- sheet 1 ---------- */
+  .s1 {
+    --gap: 28px;
+    --bus: 26px;
+    --bus-x: 20px;
+    --line: var(--color-ink);
+    display: grid;
+    gap: var(--gap);
+    align-content: start;
+  }
 
-      posthog.capture("contact_link_clicked", { contact_method: contactMethod })
-    })
-  })
-</script>
+  .unit {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(96px, 38%) minmax(0, 1fr);
+    grid-template-areas:
+      "ref  info"
+      "name name";
+    gap: 6px 16px;
+    padding: 22px 20px 20px;
+    border: var(--medium) solid var(--color-ink);
+    container-type: inline-size;
+  }
+
+  .refdes {
+    position: absolute;
+    top: -0.75em;
+    left: 28px;
+    padding: 0 6px;
+    background: var(--color-paper);
+    font-size: 13px;
+    line-height: 1.5;
+  }
+
+  .hole {
+    position: absolute;
+    width: 9px;
+    height: 9px;
+    border: var(--thin) solid var(--color-ink);
+    border-radius: 50%;
+    background:
+      linear-gradient(var(--color-ink), var(--color-ink)) center / 15px var(--thin) no-repeat,
+      linear-gradient(var(--color-ink), var(--color-ink)) center / var(--thin) 15px no-repeat;
+  }
+  .hole:nth-of-type(2) { top: 6px; left: 6px; }
+  .hole:nth-of-type(3) { top: 6px; right: 6px; }
+  .hole:nth-of-type(4) { bottom: 6px; left: 6px; }
+  .hole:nth-of-type(5) { bottom: 6px; right: 6px; }
+
+  .ref {
+    grid-area: ref;
+    margin: 0;
+  }
+
+  .ref img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border: var(--thin) solid var(--color-ink);
+    image-rendering: pixelated;
+  }
+
+  .ref figcaption {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0 8px;
+    margin-top: 6px;
+    font-size: 12px;
+  }
+  .ref figcaption span {
+    color: var(--color-graphite);
+  }
+
+  .name {
+    --larsson-em: 4;
+    grid-area: name;
+    margin: 10px 0 0;
+    font-size: min(calc((100cqi - 44px) / var(--larsson-em)), 124px);
+    line-height: 0.9;
+    letter-spacing: 0.01em;
+  }
+
+  .info {
+    grid-area: info;
+    align-self: end;
+  }
+
+  .role {
+    margin: 0;
+    padding-top: 10px;
+    border-top: var(--thin) solid var(--color-ink);
+    font-size: clamp(15px, 3.2cqi, 21px);
+    line-height: 1.15;
+  }
+
+  .sub {
+    margin: 6px 0 0;
+    font-size: clamp(14px, 2.6cqi, 17px);
+    color: var(--color-graphite);
+  }
+
+  .notes h2 {
+    margin: 0 0 12px;
+    font-size: 20px;
+  }
+
+  .notes ol {
+    display: grid;
+    gap: 10px;
+    margin: 0;
+    padding-left: 1.8em;
+    list-style: decimal;
+    font-size: 16px;
+    line-height: 1.55;
+  }
+
+  .notes li {
+    max-width: 62ch;
+    padding-left: 0.3em;
+  }
+
+  .notes li::marker {
+    font-family: var(--font-code);
+    font-size: 14px;
+    color: var(--color-graphite);
+  }
+
+  .iface {
+    position: relative;
+    min-width: 0;
+  }
+
+  .iface-name {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    margin: 0;
+  }
+  .iface-name .code {
+    font-size: 13px;
+  }
+  .iface-name .lettering {
+    font-size: 20px;
+    line-height: 1;
+  }
+
+  .j3 :global(.code) {
+    font-size: 12px;
+    color: inherit;
+  }
+
+  .j2 :global(.wire-harness) {
+    --stem-cap: var(--medium);
+  }
+
+  .cont {
+    margin-top: 4px;
+  }
+
+  .stub {
+    position: absolute;
+    width: 12px;
+    height: 26px;
+    border: var(--medium) solid var(--color-ink);
+    background: var(--color-paper);
+  }
+
+  /* lit runs: a pin, a branch or a flag under the pointer lights its wire back to the unit */
+  .j1:has(a:is(:hover, :focus-visible)),
+  .j2:has(:global(.branch:is(:hover, :focus-within))),
+  .j3:has(a:is(:hover, :focus-visible)) {
+    --line: var(--color-live);
+  }
+
+  /* phones: one bus leaves the unit's bottom edge and runs down the gutter, tapping each interface */
+  @media (max-width: 1023px) {
+    .on-bus {
+      position: relative;
+      margin-left: var(--bus);
+    }
+
+    /* each length of bus is ink above its tap and below it, so a lit run can stop at the tap it feeds */
+    .on-bus {
+      --bus-upper: var(--color-ink);
+      --bus-lower: var(--color-ink);
+    }
+    .on-bus::before {
+      content: "";
+      position: absolute;
+      top: calc(-1 * var(--gap));
+      bottom: calc(-1 * var(--gap));
+      left: calc(var(--bus-x) - var(--bus));
+      width: var(--medium);
+      background: linear-gradient(var(--bus-upper) 0 calc(var(--gap) + var(--tap, 0px)), var(--bus-lower) 0);
+    }
+
+    .j3::before {
+      bottom: auto;
+      height: calc(var(--gap) + var(--tap));
+    }
+
+    .unit::after {
+      content: "";
+      position: absolute;
+      bottom: -13px;
+      left: calc(var(--bus-x) - 6px);
+      width: 12px;
+      height: 26px;
+      border: var(--medium) solid var(--color-ink);
+      background: var(--color-paper);
+    }
+
+    .iface {
+      --tap: 12px;
+    }
+    .j3 {
+      --tap: 20px;
+    }
+
+    .entry {
+      position: absolute;
+      top: var(--tap);
+      left: calc(var(--bus-x) - var(--bus));
+      width: calc(var(--bus) - var(--bus-x));
+      border-top: var(--medium) solid var(--line);
+    }
+    .stub {
+      display: none;
+    }
+
+    .j2 {
+      --tap: 0px;
+    }
+
+    .j2:has(:global(.branch:is(:hover, :focus-within))),
+    .j1:has(a:is(:hover, :focus-visible)),
+    .j3:has(a:is(:hover, :focus-visible)) {
+      --bus-upper: var(--color-live);
+    }
+    .s1:has(.j2 :global(.branch:is(:hover, :focus-within))) .notes,
+    .s1:has(.j1 a:is(:hover, :focus-visible)) :is(.notes, .j2),
+    .s1:has(.j3 a:is(:hover, :focus-visible)) :is(.notes, .j2, .j1) {
+      --bus-upper: var(--color-live);
+      --bus-lower: var(--color-live);
+    }
+  }
+
+  /* ---------- sheet 2 ---------- */
+  .s2 {
+    display: grid;
+    gap: 32px;
+  }
+
+  .sheet-title {
+    margin: 0;
+    font-size: clamp(56px, 9vw, 120px);
+    line-height: 0.9;
+  }
+
+  .education {
+    width: 100%;
+    border-collapse: collapse;
+    border-bottom: var(--medium) solid var(--color-ink);
+  }
+  .education caption {
+    padding-bottom: 8px;
+    border-bottom: var(--medium) solid var(--color-ink);
+    font-size: 20px;
+    text-align: left;
+  }
+  .education th,
+  .education td {
+    padding: 8px 12px 8px 0;
+    border-bottom: var(--thin) solid var(--color-ink);
+    text-align: left;
+    vertical-align: baseline;
+  }
+  .education tr:last-child > * {
+    border-bottom: 0;
+  }
+  .education th {
+    width: 6.5em;
+    font-family: var(--font-letter);
+    font-size: 12px;
+    font-weight: 400;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-graphite);
+  }
+  .education td {
+    font-size: 18px;
+    line-height: 1.2;
+  }
+
+  .rocketry {
+    display: grid;
+    gap: 24px;
+    min-width: 0;
+  }
+
+  .rocketry h3 {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 6px 16px;
+    margin: 0;
+    font-size: clamp(26px, 3.4vw, 38px);
+    line-height: 1;
+  }
+  .role-note {
+    font-size: 17px;
+    color: var(--color-graphite);
+  }
+
+  .view-b {
+    margin: 0;
+  }
+
+  .view-b figcaption {
+    max-width: 62ch;
+    margin-top: 10px;
+    font-size: 15px;
+    line-height: 1.5;
+  }
+  .view-b figcaption .lettering {
+    margin-right: 8px;
+    font-size: 16px;
+  }
+
+  .legend {
+    margin: 0 0 12px;
+    font-size: 14px;
+    color: var(--color-graphite);
+  }
+
+  .system {
+    display: grid;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .system li {
+    display: grid;
+  }
+
+  .box {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 12px 14px 14px;
+    border: var(--thin) solid var(--color-ink);
+  }
+
+  .built {
+    border-width: var(--thick);
+  }
+
+  .box-name {
+    margin: 0;
+    font-size: 19px;
+    line-height: 1.1;
+  }
+
+  .box-body {
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.5;
+  }
+
+  .read {
+    align-self: start;
+    padding-top: 4px;
+    font-size: 15px;
+  }
+
+  .net {
+    position: relative;
+    display: flex;
+    align-items: center;
+    min-height: 40px;
+    margin: 0;
+    padding-left: 28px;
+    font-size: 12px;
+    text-transform: uppercase;
+    color: var(--color-graphite);
+  }
+  .net::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 14px;
+    border-left: var(--medium) solid var(--color-ink);
+  }
+
+  .system li:has(.read:is(:hover, :focus-visible)) .box {
+    border-color: var(--color-live);
+  }
+
+  /* ---------- sheet 3 ---------- */
+  .s3 {
+    display: grid;
+    gap: 20px;
+  }
+
+  /* ---------- the landscape sheet ---------- */
+  @media (min-width: 1024px) {
+    .set {
+      gap: 14px;
+      padding: 14px;
+    }
+
+    .set > :global(.first) {
+      min-height: calc(100svh - 28px);
+    }
+
+    .s1 {
+      --gap: 22px;
+      --wire: clamp(40px, 4vw, 64px);
+      --drop: 24px;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      grid-template-rows: auto auto auto auto 1fr;
+      grid-template-areas:
+        "index index"
+        "unit  j2"
+        "j3    j1"
+        "notes j1"
+        "notes tb";
+      column-gap: 0;
+    }
+
+    .index { grid-area: index; }
+    .unit { grid-area: unit; }
+    .notes { grid-area: notes; padding-right: 48px; }
+    .j1 { grid-area: j1; }
+    .j2 { grid-area: j2; }
+    .j3 { grid-area: j3; }
+    .tb { grid-area: tb; align-self: end; margin-left: var(--wire); }
+
+    .unit {
+      grid-template-columns: minmax(0, 34%) minmax(0, 1fr);
+      grid-template-areas:
+        "ref name"
+        "ref info";
+      grid-template-rows: auto 1fr;
+      gap: 0 28px;
+      padding: 26px 28px 24px;
+    }
+    .name {
+      margin: 0 0 18px;
+      font-size: min(calc((66cqi - 72px) / var(--larsson-em)), 124px);
+    }
+
+    .iface {
+      padding-left: var(--wire);
+    }
+    .j3 {
+      padding-left: 56px;
+    }
+
+    .entry {
+      position: absolute;
+    }
+
+    /* J2: a bundle leaves the unit's right edge and turns down into the harness trunk */
+    .j2 .entry {
+      top: 0;
+      left: 0;
+      width: var(--wire);
+      height: 8px;
+      border-block: var(--medium) solid var(--line);
+      background: var(--color-paper);
+    }
+    .j2 .stub {
+      top: -10px;
+      left: -6px;
+    }
+
+    /* J1: a wire leaves the unit's right edge near its foot, drops past the corner and runs into the pinout */
+    .j1 .entry {
+      top: calc(-1 * (var(--gap) + var(--drop)));
+      left: 18px;
+      width: calc(var(--wire) - 18px);
+      height: calc(var(--gap) + var(--drop) + 10px);
+      border-left: var(--medium) solid var(--line);
+      border-bottom: var(--medium) solid var(--line);
+    }
+    .j1 .entry::before {
+      content: "";
+      position: absolute;
+      top: calc(-1 * var(--medium));
+      left: -18px;
+      width: 18px;
+      border-top: var(--medium) solid var(--line);
+    }
+    .j1 .stub {
+      top: -13px;
+      left: -24px;
+    }
+
+    /* J3: a wire drops from the unit's foot to the off-sheet flag */
+    .j3 .entry {
+      top: calc(-1 * var(--gap));
+      left: 28px;
+      width: 28px;
+      height: calc(var(--gap) + 16px);
+      border-left: var(--medium) solid var(--line);
+      border-bottom: var(--medium) solid var(--line);
+    }
+    .j3 .stub {
+      top: -6px;
+      left: -13px;
+      width: 26px;
+      height: 12px;
+    }
+
+    .j2 .cont {
+      margin-left: calc(8px + 14px);
+    }
+
+    .s2 {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      grid-template-areas:
+        "title     education"
+        "rocketry  rocketry"
+        ".         tb";
+      column-gap: 48px;
+      align-items: start;
+    }
+    .sheet-title { grid-area: title; }
+    .education { grid-area: education; }
+    .rocketry {
+      grid-area: rocketry;
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+      column-gap: 40px;
+    }
+    .rocketry h3 { grid-column: 1 / -1; }
+    .s2 .tb { grid-area: tb; }
+
+    .s3 {
+      grid-template-columns: minmax(0, 480px) minmax(0, 1fr) minmax(0, 560px);
+      grid-template-areas:
+        "from .  ."
+        "pins .  tb";
+      align-items: end;
+    }
+    .from { grid-area: from; }
+    .j3-pins { grid-area: pins; }
+    .s3 .tb { grid-area: tb; }
+  }
+</style>

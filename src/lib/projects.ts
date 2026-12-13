@@ -16,7 +16,6 @@ export type ProjectData = CollectionEntry<"projects">["data"]
 export interface ProjectAction {
   href: string
   label: string
-  icon: string
   event: "project_demo_clicked" | "project_repository_clicked"
   variant: "primary" | "outline"
 }
@@ -27,7 +26,6 @@ export function projectActions({ demoUrl, demoLabel, repoUrl }: ProjectData): Pr
     actions.push({
       href: demoUrl,
       label: demoLabel ?? "Open the live site",
-      icon: "akar-icons:globe",
       event: "project_demo_clicked",
       variant: "primary",
     })
@@ -36,7 +34,6 @@ export function projectActions({ demoUrl, demoLabel, repoUrl }: ProjectData): Pr
     actions.push({
       href: repoUrl,
       label: "View the source on GitHub",
-      icon: "akar-icons:github-fill",
       event: "project_repository_clicked",
       variant: "outline",
     })

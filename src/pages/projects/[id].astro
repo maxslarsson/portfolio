@@ -1,92 +1,103 @@
 ---
 import type { InferGetStaticPropsType } from "astro"
+import { Image } from "astro:assets"
 import { render } from "astro:content"
-import Arrow from "@/components/Arrow.astro"
-import Container from "@/components/Container.astro"
-import { Icon } from "astro-icon/components"
+import Flag from "@/components/sheet/Flag.astro"
+import Pinout from "@/components/sheet/Pinout.astro"
+import Sheet from "@/components/sheet/Sheet.astro"
+import SheetIndex from "@/components/sheet/SheetIndex.astro"
+import TitleBlock from "@/components/sheet/TitleBlock.astro"
+import ViewVideo from "@/components/sheet/ViewVideo.astro"
 import PageLayout from "@/layouts/PageLayout.astro"
-import ProjectHero from "@/components/ProjectHero.astro"
-import SectionPills from "@/components/SectionPills.astro"
-import { getProjects, projectActions } from "@/lib/projects"
-import { formatDate, readingTime } from "@/lib/utils"
+import { getDrawingSet } from "@/lib/drawing"
+import { projectActions } from "@/lib/projects"
+import { isoDate } from "@/lib/utils"
 
 export async function getStaticPaths() {
-  const projects = await getProjects()
-  // prev/next wrap around, so a single project links to itself
-  return projects.map((project, i) => ({
-    params: { id: project.id },
-    props: { project, prev: projects.at(i - 1)!, next: projects[(i + 1) % projects.length] },
+  const { plugs, of } = await getDrawingSet()
+  return plugs.map((plug, i) => ({
+    params: { id: plug.project.id },
+    props: { plug, of, prev: plugs.at(i - 1)!, next: plugs[(i + 1) % plugs.length] },
   }))
 }
 
 type Props = InferGetStaticPropsType<typeof getStaticPaths>
 
-const { project, prev, next } = Astro.props
-const { title, summary, intro, date, hero } = project.data
+const { plug, of, prev, next } = Astro.props
+const { project, sheet, minutes } = plug
+const { title, summary, intro, date, tags, hero } = project.data
 const actions = projectActions(project.data)
-const { Content, headings } = await render(project)
-const h2s = headings.filter(({ depth }) => depth === 2)
-const sections = h2s.length >= 3 ? [{ slug: "overview", text: "Overview" }, ...h2s] : []
-
-const actionButton =
-  "group flex items-center gap-2 rounded-sm border px-3 py-1.5 text-xs transition md:text-sm lg:text-base focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
-const actionVariants = {
-  primary: "border-white bg-white text-black hover:opacity-75",
-  outline: "border-white/25 hover:bg-white/15 hover:text-white",
-}
-const navCard =
-  "group flex items-center gap-3 rounded-lg border p-4 transition border-white/20 hover:bg-white/10 hover:text-white"
+const { Content } = await render(project)
 ---
 
 <PageLayout title={title} description={summary}>
-  <Container class="pt-36 pb-5 motion-safe:animate-fade-up" data-project-id={project.id}>
-    <a
-      href="/projects"
-      class="group flex w-fit items-center gap-1.5 rounded-sm border p-1.5 text-sm transition-colors border-white/20 hover:bg-white/10 hover:text-white"
-    >
-      <Arrow class="rotate-180" />
-      Back to projects
-    </a>
-    <div class="mt-12 flex flex-wrap gap-x-5 gap-y-3 text-sm uppercase opacity-75">
-      <span class="flex items-center gap-2"><Icon name="akar-icons:calendar" class="size-5" />{formatDate(date)}</span>
-      <span class="flex items-center gap-2"><Icon name="akar-icons:book-open" class="size-5" />{readingTime(project.body)}</span>
-    </div>
-    <h1 class="mt-2 text-3xl font-semibold text-white">{title}</h1>
-    <p class="mt-3 sm:text-lg">{intro}</p>
-    {actions.length > 0 && (
-      <div data-project-actions class="mt-5 flex flex-wrap gap-2">
-        {actions.map(({ href, label, icon, event, variant }) => (
-          <a href={href} target="_blank" data-event={event} class:list={[actionButton, actionVariants[variant]]}><Icon name={icon} class="size-4" />{label}</a>
-        ))}
-      </div>
-    )}
-    {hero && <ProjectHero hero={hero} />}
-  </Container>
+  <div class="set">
+    <Sheet label={`Sheet ${sheet}: ${title}`} zoneLetters={["H", "G", "F", "E", "D", "C", "B", "A"]}>
+      <div class="sp" data-project-id={project.id}>
+        <div class="index"><SheetIndex /></div>
 
-  <!-- the sticky section bar needs a parent that spans the article -->
-  <div class="flex-1">
-    {sections.length > 0 && <SectionPills sections={sections} />}
-    <Container class="py-5 motion-safe:animate-fade-up" style={`--i: ${sections.length > 0 ? 2 : 1}`}>
-      <article id="overview" class="prose max-w-none pb-12 prose-invert">
-        <Content />
-      </article>
-      <nav class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-        <a href={`/projects/${prev.id}`} class={navCard}>
-          <Arrow class="rotate-180" />
-          <div>
-            <div class="text-sm uppercase">Prev</div>
-            <div class="mt-3 font-semibold text-white">{prev.data.title}</div>
+        <header class="head">
+          <div class="title-row">
+            <span class="code des" aria-hidden="true">{plug.plug}</span>
+            <h1 class="lettering">{title}</h1>
           </div>
-        </a>
-        <a href={`/projects/${next.id}`} class:list={[navCard, "justify-between text-right"]}>
-          <div>
-            <div class="text-sm uppercase">Next</div>
-            <div class="mt-3 font-semibold text-white">{next.data.title}</div>
-          </div>
-          <Arrow />
-        </a>
-      </nav>
-    </Container>
+          <p class="intro">{intro}</p>
+          {
+            actions.length > 0 && (
+              <ul data-project-actions class="actions">
+                {actions.map(({ href, label, event }) => (
+                  <li>
+                    <a href={href} target="_blank" data-event={event} class="action lettering">
+                      {label}
+                      <svg viewBox="0 0 24 10" aria-hidden="true">
+                        <path d="M0 5H17" />
+                        <path d="M24 5 9 0V10Z" />
+                      </svg>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            )
+          }
+        </header>
+
+        {
+          hero && (
+            <figure class="hero">
+              {hero.type === "video" ? (
+                <ViewVideo src={hero.src} poster={hero.poster} alt={hero.alt} track />
+              ) : (
+                <Image src={hero.src} alt={hero.alt} widths={[880, 1760]} sizes="(min-width: 1024px) 880px, 100vw" priority class="hero-image" />
+              )}
+              <figcaption>
+                <span class="lettering">View A</span>
+                {hero.caption}
+              </figcaption>
+            </figure>
+          )
+        }
+
+        <aside class="spec" aria-label="About this project">
+          <Pinout designator={plug.plug} name="Built with" headers={["Pin", "Signal"]} pins={tags.map((signal) => ({ signal }))} />
+          <dl class="facts">
+            <div><dt>From</dt><dd class="code">A1-J2 {plug.wire}</dd></div>
+            <div><dt>Date</dt><dd class="code">{isoDate(date)}</dd></div>
+            <div><dt>Reading</dt><dd class="code">{minutes} MIN</dd></div>
+          </dl>
+        </aside>
+
+        <article class:list={["body", { "after-hero": hero }]}>
+          <Content />
+        </article>
+
+        <nav class="continue" aria-label="Other projects">
+          <Flag href={`/projects/${prev.project.id}`} to={prev.plug} direction="in" rel="prev">{prev.project.data.title}</Flag>
+          <Flag href={`/projects/${next.project.id}`} to={next.plug} rel="next">{next.project.data.title}</Flag>
+        </nav>
+
+        <div class="tb"><TitleBlock title={title} sheet={sheet} of={of} date={isoDate(date)} /></div>
+      </div>
+    </Sheet>
   </div>
 </PageLayout>
 
@@ -97,3 +108,299 @@ const navCard =
     link.addEventListener("click", () => captureProjectEvent(link.dataset.event as ProjectEvent, {}))
   })
 </script>
+
+<style>
+  .set {
+    padding: 8px;
+  }
+
+  .sp {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 32px;
+    align-content: start;
+  }
+
+  .title-row {
+    display: flex;
+    align-items: baseline;
+    gap: 14px;
+  }
+
+  .des {
+    font-size: clamp(14px, 1.4vw, 18px);
+    color: var(--color-graphite);
+  }
+
+  h1 {
+    margin: 0;
+    font-size: clamp(44px, 7.4vw, 104px);
+    line-height: 0.92;
+    text-wrap: balance;
+  }
+
+  .intro {
+    max-width: 60ch;
+    margin: 20px 0 0;
+    font-size: clamp(17px, 1.5vw, 19px);
+    line-height: 1.55;
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 24px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .action {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 44px;
+    padding: 0 14px;
+    border: var(--medium) solid var(--color-ink);
+    color: var(--color-ink);
+    font-size: 17px;
+    text-decoration: none;
+    transition: border-color 160ms var(--ease);
+  }
+  .actions li:first-child .action {
+    border-width: var(--thick);
+  }
+  .action svg {
+    width: 24px;
+    height: 10px;
+    fill: currentColor;
+    stroke: currentColor;
+    stroke-width: 1.25;
+    transition: translate 200ms var(--ease);
+  }
+  .action:hover,
+  .action:focus-visible {
+    border-color: var(--color-live);
+  }
+  .action:hover svg {
+    translate: 3px 0;
+  }
+
+  .facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px 28px;
+    margin: 14px 0 0;
+  }
+  .facts div {
+    display: grid;
+    gap: 4px;
+  }
+  .facts dt {
+    font-family: var(--font-letter);
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-graphite);
+  }
+  .facts dd {
+    margin: 0;
+    font-size: 15px;
+  }
+
+  .continue {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 12px;
+    padding-top: 20px;
+    border-top: var(--medium) solid var(--color-ink);
+  }
+
+  .hero {
+    margin: 0;
+  }
+
+  .hero-image {
+    display: block;
+    width: 100%;
+    height: auto;
+    border: var(--thin) solid var(--color-ink);
+  }
+
+  .hero figcaption {
+    max-width: 62ch;
+    margin-top: 10px;
+    font-size: 15px;
+    line-height: 1.5;
+  }
+
+  .hero figcaption .lettering {
+    margin-right: 8px;
+    font-size: 16px;
+  }
+
+  .body.after-hero {
+    counter-reset: view 1;
+  }
+
+  .body {
+    --measure: 36em;
+    counter-reset: view;
+    min-width: 0;
+    font-size: 17px;
+    line-height: 1.65;
+  }
+
+  .body > :global(*) {
+    max-width: var(--measure);
+    margin: 0 0 1.1em;
+  }
+
+  .body :global(h2) {
+    display: flex;
+    align-items: baseline;
+    gap: 14px;
+    margin: 2.2em 0 0.7em;
+    padding-bottom: 8px;
+    border-bottom: var(--medium) solid var(--color-ink);
+    font-family: var(--font-letter);
+    font-size: clamp(24px, 2.3vw, 30px);
+    font-weight: 400;
+    line-height: 1.05;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  .body :global(a) {
+    color: inherit;
+    text-decoration-line: underline;
+    text-decoration-thickness: var(--thin);
+    text-underline-offset: 0.22em;
+  }
+  .body :global(a:hover),
+  .body :global(a:focus-visible) {
+    text-decoration-color: var(--color-live);
+    text-decoration-thickness: var(--thick);
+  }
+
+  .body :global(strong) {
+    font-weight: 700;
+  }
+
+  .body :global(code) {
+    font-family: var(--font-code);
+    font-size: 0.88em;
+  }
+
+  .body :global(pre) {
+    padding: 16px 18px;
+    overflow-x: auto;
+    border: var(--thin) solid var(--color-ink);
+    border-left-width: var(--thick);
+    font-size: 15px;
+    line-height: 1.55;
+  }
+
+  .body :global(p:has(> img)) {
+    max-width: none;
+    margin-block: 1.8em;
+    counter-increment: view;
+  }
+  .body :global(p:has(> img))::after {
+    content: "View " counter(view, upper-alpha);
+    display: block;
+    margin-top: 8px;
+    font-family: var(--font-letter);
+    font-size: 15px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  .body :global(img),
+  .body :global(video) {
+    display: block;
+    width: 100%;
+    height: auto;
+    border: var(--thin) solid var(--color-ink);
+  }
+  .body :global(video) {
+    max-width: none;
+    margin-bottom: 10px;
+  }
+  .body :global(video + p:has(> em:only-child)) {
+    font-size: 15px;
+    line-height: 1.5;
+  }
+
+  .body :global(table) {
+    width: 100%;
+    max-width: 880px;
+    border-collapse: collapse;
+    border-top: var(--medium) solid var(--color-ink);
+    border-bottom: var(--medium) solid var(--color-ink);
+    font-size: 15px;
+    line-height: 1.35;
+  }
+  .body :global(th),
+  .body :global(td) {
+    padding: 8px 12px 8px 0;
+    border-bottom: var(--thin) solid var(--color-ink);
+    text-align: left;
+    vertical-align: baseline;
+  }
+  .body :global(thead th) {
+    font-family: var(--font-letter);
+    font-size: 15px;
+    font-weight: 400;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+  .body :global(tbody td:first-child) {
+    font-family: var(--font-letter);
+    font-size: 13px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--color-graphite);
+  }
+  .body :global(tbody tr:last-child > *) {
+    border-bottom: 0;
+  }
+
+  .body :global(ul),
+  .body :global(ol) {
+    padding-left: 1.4em;
+  }
+
+  @media (max-width: 639px) {
+    .body :global(table) {
+      display: block;
+      overflow-x: auto;
+      font-size: 14px;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .set {
+      padding: 14px;
+    }
+    .sp {
+      grid-template-columns: minmax(0, 1fr) minmax(280px, 340px);
+      grid-template-areas:
+        "index  index"
+        "head   spec"
+        "hero   spec"
+        "body   spec"
+        "cont   cont"
+        ".      tb";
+      column-gap: clamp(40px, 5vw, 96px);
+      row-gap: 40px;
+    }
+    .index { grid-area: index; }
+    .head { grid-area: head; }
+    .hero { grid-area: hero; }
+    .spec { grid-area: spec; align-self: start; position: sticky; top: 24px; }
+    .body { grid-area: body; }
+    .continue { grid-area: cont; }
+    .tb { grid-area: tb; }
+  }
+</style>

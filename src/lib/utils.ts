@@ -1,8 +1,8 @@
-export function formatDate(date: Date) {
-  return date.toLocaleDateString("en-US", { month: "short", day: "2-digit", year: "numeric" })
+export function isoDate(date: Date) {
+  return date.toISOString().slice(0, 10)
 }
 
-export function readingTime(markdown = "") {
+export function readingMinutes(markdown = "") {
   const words = markdown.split(/\s+/).filter(Boolean).length
-  return `${Math.max(1, Math.round(words / 200))} min read`
+  return Math.max(1, Math.round(words / 200))
 }

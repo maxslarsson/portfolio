@@ -1,0 +1,92 @@
+---
+import { DWG_NO } from "@/lib/drawing"
+
+interface Props {
+  title: string
+  sheet: number | "–"
+  of: number
+  date?: string
+}
+
+const { title, sheet, of, date } = Astro.props
+---
+
+<div class="frame">
+<dl class="title-block">
+  <div class="cell title">
+    <dt>Title</dt>
+    <dd class="lettering">{title}</dd>
+  </div>
+  <div class="cell">
+    <dt>Dwg no</dt>
+    <dd class="code">{DWG_NO}</dd>
+  </div>
+  <div class="cell">
+    <dt>Sheet</dt>
+    <dd class="code">{sheet} OF {of}</dd>
+  </div>
+  <div class="cell">
+    <dt>Drawn</dt>
+    <dd class="lettering">M. Larsson</dd>
+  </div>
+  <div class="cell">
+    <dt>{date ? "Date" : "Scale"}</dt>
+    <dd class="code">{date ?? "NONE"}</dd>
+  </div>
+</dl>
+</div>
+
+<style>
+  .frame {
+    container-type: inline-size;
+  }
+
+  .title-block {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--thin);
+    width: 100%;
+    margin: 0;
+    background: var(--color-ink);
+    border: var(--thin) solid var(--color-ink);
+    border-top-width: var(--thick);
+    border-left-width: var(--thick);
+  }
+
+  .cell {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    padding: 6px 10px 8px;
+    background: var(--color-paper);
+  }
+
+  .title {
+    grid-column: 1 / -1;
+  }
+
+  dt {
+    font-family: var(--font-letter);
+    font-size: 11px;
+    line-height: 1;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-graphite);
+  }
+
+  dd {
+    margin: 0;
+    font-size: 15px;
+    line-height: 1.1;
+  }
+
+  .title dd {
+    font-size: clamp(20px, 2.2cqi, 26px);
+  }
+
+  @container (min-width: 560px) {
+    .title-block {
+      grid-template-columns: repeat(4, minmax(0, auto));
+    }
+  }
+</style>

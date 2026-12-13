@@ -1,0 +1,341 @@
+---
+import { Image } from "astro:assets"
+import type { Plug } from "@/lib/drawing"
+import { isoDate } from "@/lib/utils"
+
+interface Props {
+  plugs: Plug[]
+  detail?: boolean
+  source?: "home"
+}
+
+const { plugs, detail = false, source } = Astro.props
+---
+
+<div class:list={["wire-harness", { detail }]}>
+  <div class="head"><slot name="head" /></div>
+  <ol>
+    {
+      plugs.map(({ project: { id, data }, plug, wire, minutes, sheet }) => (
+        <li class="branch">
+          <span class="lead" aria-hidden="true">
+            <span class="marker code">{wire}</span>
+          </span>
+          <svg class="plug" viewBox="0 0 34 22" aria-hidden="true">
+            <path d="M0 7 12 3V19L0 15" />
+            <rect x="12" y="1" width="21" height="20" />
+            <path d="M29 1V21" />
+          </svg>
+          <div class="body">
+            <a href={`/projects/${id}`} class="name" data-project-link data-project-id={id} data-source={source}>
+              <span class="code des">{plug}</span>
+              <span class="lettering title">{data.title}</span>
+            </a>
+            <span class="code meta">
+              {detail && <span>{isoDate(data.date)}</span>}
+              <span>{minutes} min</span>
+              {detail && <span>SH {sheet}</span>}
+            </span>
+            {detail && <p class="summary">{data.summary}</p>}
+            {detail && (
+              <ul class="signals code" aria-label="Built with">
+                {data.tags.map((tag) => (
+                  <li>{tag}</li>
+                ))}
+              </ul>
+            )}
+            {detail && data.thumbnail && (
+              <Image src={data.thumbnail} alt="" width={200} densities={[1, 2]} class="photo" />
+            )}
+          </div>
+        </li>
+      ))
+    }
+  </ol>
+</div>
+
+<style>
+  .wire-harness {
+    --band: 8px;
+    --tap: 18px;
+    --run: 28px;
+    --plug: 34px;
+  }
+
+  .detail {
+    --tap: 22px;
+  }
+
+  ol {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .head,
+  .branch {
+    --line: var(--color-ink);
+    --trunk: var(--line);
+    position: relative;
+    padding-left: calc(var(--band) + var(--run) + var(--plug) + 12px);
+  }
+
+  .head {
+    min-height: 12px;
+    padding-bottom: 10px;
+    padding-left: calc(var(--band) + 14px);
+  }
+
+  .branch {
+    padding-block: 10px;
+  }
+
+  .detail .branch {
+    padding-block: 12px 22px;
+  }
+
+  .head::before,
+  .branch::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: var(--band);
+    border-inline: var(--medium) solid var(--trunk);
+    background-clip: padding-box;
+  }
+
+  .head::before {
+    top: var(--stem-top, 0px);
+    border-top: var(--stem-cap, 0px) solid var(--trunk);
+  }
+
+  .branch:last-child::before {
+    bottom: auto;
+    height: calc(var(--tap) + var(--band));
+    border-bottom: var(--medium) solid var(--trunk);
+  }
+
+  .lead {
+    position: absolute;
+    top: var(--tap);
+    left: calc(var(--band) - var(--medium));
+    width: calc(var(--run) + var(--medium));
+    height: var(--band);
+    border-block: var(--medium) solid var(--line);
+    background: var(--color-paper);
+    background-clip: padding-box;
+  }
+
+  .marker {
+    position: absolute;
+    top: 50%;
+    left: 10px;
+    translate: 0 -50%;
+    padding: 1px 3px;
+    border: var(--medium) solid var(--line);
+    background: var(--color-paper);
+    font-size: 11px;
+    line-height: 1.1;
+    color: var(--color-ink);
+  }
+
+  .plug {
+    position: absolute;
+    top: calc(var(--tap) + var(--band) / 2 - 11px);
+    left: calc(var(--band) + var(--run));
+    width: var(--plug);
+    height: 22px;
+    overflow: visible;
+    fill: var(--color-paper);
+    stroke: var(--line);
+    stroke-width: var(--medium);
+    vector-effect: non-scaling-stroke;
+  }
+
+  .body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "name"
+      "meta";
+    align-items: baseline;
+    column-gap: 16px;
+  }
+
+  .detail .body {
+    grid-template-areas:
+      "name"
+      "meta"
+      "summary"
+      "signals";
+    align-items: start;
+  }
+
+  .name { grid-area: name; }
+  .summary { grid-area: summary; }
+  .signals { grid-area: signals; }
+  .photo { grid-area: photo; }
+
+  .meta {
+    grid-area: meta;
+    margin-top: 4px;
+  }
+
+  .name {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    min-height: 24px;
+    color: var(--color-ink);
+    text-decoration: none;
+  }
+
+  .name::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+  }
+
+  .des {
+    font-size: 12px;
+    color: var(--color-graphite);
+  }
+
+  .title {
+    font-size: 17px;
+    line-height: 1.1;
+    text-decoration-line: underline;
+    text-decoration-thickness: var(--thin);
+    text-decoration-color: transparent;
+    text-underline-offset: 0.2em;
+  }
+
+  .meta {
+    display: flex;
+    gap: 12px;
+    font-size: 12px;
+    color: var(--color-graphite);
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  .summary {
+    max-width: 62ch;
+    margin: 8px 0 0;
+    font-size: 15px;
+    line-height: 1.55;
+  }
+
+  .signals {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 14px;
+    margin: 10px 0 0;
+    padding: 0;
+    list-style: none;
+    font-size: 12px;
+    text-transform: uppercase;
+    color: var(--color-graphite);
+  }
+
+  .photo {
+    display: none;
+    width: 176px;
+    height: auto;
+    aspect-ratio: 4 / 3;
+    margin-top: 4px;
+    object-fit: cover;
+    border: var(--thin) solid var(--color-ink);
+  }
+
+  .branch:is(:hover, :focus-within) {
+    --line: var(--color-live);
+  }
+  .branch:has(~ .branch:is(:hover, :focus-within)),
+  .wire-harness:has(.branch:is(:hover, :focus-within)) .head {
+    --trunk: var(--color-live);
+  }
+  .branch:is(:hover, :focus-within) .title {
+    text-decoration-color: var(--color-live);
+    text-decoration-thickness: var(--thick);
+  }
+
+  .branch:is(:hover, :focus-within)::before,
+  .branch:has(~ .branch:is(:hover, :focus-within))::before,
+  .wire-harness:has(.branch:is(:hover, :focus-within)) .head::before {
+    background: linear-gradient(var(--color-live) 0 6px, transparent 6px) 50% 0 / 2px 11px repeat-y;
+    background-clip: padding-box;
+  }
+  .branch:is(:hover, :focus-within) .lead {
+    background: var(--color-paper) linear-gradient(90deg, var(--color-live) 0 6px, transparent 6px) 0 50% / 11px 2px repeat-x;
+    background-clip: padding-box;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .branch:is(:hover, :focus-within)::before,
+    .branch:has(~ .branch:is(:hover, :focus-within))::before,
+    .wire-harness:has(.branch:is(:hover, :focus-within)) .head::before {
+      animation: flow-down 0.5s linear infinite;
+    }
+    .branch:is(:hover, :focus-within) .lead {
+      animation: flow-across 0.5s linear infinite;
+    }
+  }
+
+  @keyframes flow-down {
+    to {
+      background-position-y: 11px;
+    }
+  }
+  @keyframes flow-across {
+    to {
+      background-position-x: 11px;
+    }
+  }
+
+  .name:focus-visible {
+    outline: none;
+  }
+  .branch:has(.name:focus-visible) {
+    outline: var(--thick) solid var(--color-ink);
+    outline-offset: 2px;
+  }
+
+  @media (min-width: 640px) {
+    .wire-harness {
+      --run: 44px;
+    }
+    .body {
+      grid-template-areas: "name meta";
+    }
+    .meta {
+      margin-top: 0;
+    }
+    .detail .body {
+      grid-template-areas:
+        "name    photo"
+        "meta    photo"
+        "summary photo"
+        "signals photo";
+      grid-template-rows: auto auto auto 1fr;
+      column-gap: 40px;
+    }
+    .photo {
+      display: block;
+    }
+    .detail .meta {
+      margin-top: 6px;
+    }
+    .detail {
+      --run: 56px;
+    }
+    .title {
+      font-size: 24px;
+    }
+    .detail .title {
+      font-size: 28px;
+    }
+  }
+</style>
