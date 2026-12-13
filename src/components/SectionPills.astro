@@ -1,0 +1,32 @@
+---
+import Container from "@/components/Container.astro"
+import type { Section } from "@/lib/sections"
+
+interface Props {
+  sections: Section[]
+}
+
+const { sections } = Astro.props
+---
+
+<div
+  data-section-bar
+  class="sticky top-(--header-height) z-30 h-(--section-bar-height) border-b border-transparent transition motion-safe:animate-fade-up data-stuck:border-white/25 data-stuck:bg-black/50 data-stuck:backdrop-blur-xs data-stuck:backdrop-saturate-200 noscript:bg-black/50 noscript:backdrop-blur-xs noscript:backdrop-saturate-200"
+  style="--i: 1"
+>
+  <Container class="h-full">
+    <nav
+      aria-label="On this page"
+      class="-mx-5 flex h-full items-center gap-2 overflow-x-auto px-5 scrollbar-none motion-safe:scroll-smooth data-fade-start:mask-l-from-[calc(100%-2rem)] data-fade-end:mask-r-from-[calc(100%-2rem)]"
+    >
+      {sections.map(({ id, title }) => (
+        <a
+          href={`#${id}`}
+          class="flex h-8 shrink-0 items-center rounded-full border border-white/20 px-3 text-sm whitespace-nowrap transition-colors hover:bg-white/10 hover:text-white aria-[current=true]:border-white aria-[current=true]:bg-white aria-[current=true]:text-black"
+        >
+          {title}
+        </a>
+      ))}
+    </nav>
+  </Container>
+</div>

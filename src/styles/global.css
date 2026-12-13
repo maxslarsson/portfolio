@@ -48,7 +48,25 @@
   @keyframes fade-up {
     from {
       opacity: 0;
-      transform: translateY(50px);
+      transform: translateY(var(--fade-up-shift, 50px));
     }
+  }
+}
+
+@layer base {
+  :root {
+    --header-height: 4rem;
+    --section-bar-height: 3rem;
+  }
+  html {
+    scroll-padding-top: calc(var(--header-height) + 1rem);
+  }
+  html:has([data-section-bar]) {
+    scroll-padding-top: calc(var(--header-height) + var(--section-bar-height) + 1rem);
+  }
+
+  /* A #hash load aims at its target while the entrance still holds it 50px low, so those loads fade in without the slide. */
+  html:has(:target) {
+    --fade-up-shift: 0px;
   }
 }
