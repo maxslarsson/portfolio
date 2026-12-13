@@ -1,6 +1,7 @@
 ---
 title: "Flick"
 summary: "A statically typed programming language with a compiler written in Rust, an LLVM backend, and a browser sandbox for running it."
+intro: "A programming language a friend and I designed from scratch to learn how the tools that turn code into running programs really work. The compiler is written in Rust with an LLVM backend, and you can write and run Flick programs right in your browser."
 order: 3
 date: 2024-09-21
 thumbnail: ../../assets/thumbnails/flick.png
@@ -10,6 +11,7 @@ tags:
   - Compilers
   - Vercel
 demoUrl: https://flick-lang.com/
+demoLabel: "Try Flick in your browser"
 repoUrl: https://github.com/flick-lang/flick
 ---
 

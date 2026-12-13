@@ -5,7 +5,7 @@ import Arrow from "@/components/Arrow.astro"
 import Container from "@/components/Container.astro"
 import { Icon } from "astro-icon/components"
 import PageLayout from "@/layouts/PageLayout.astro"
-import { getProjects } from "@/lib/projects"
+import { getProjects, projectActions } from "@/lib/projects"
 import { formatDate, readingTime } from "@/lib/utils"
 
 export async function getStaticPaths() {
@@ -20,7 +20,8 @@ export async function getStaticPaths() {
 type Props = InferGetStaticPropsType<typeof getStaticPaths>
 
 const { project, prev, next } = Astro.props
-const { title, summary, date, demoUrl, repoUrl } = project.data
+const { title, summary, intro, date } = project.data
+const actions = projectActions(project.data)
 const { Content } = await render(project)
 
 const outlineButton =
@@ -43,11 +44,12 @@ const navCard =
       <span class="flex items-center gap-2"><Icon name="akar-icons:book-open" class="size-5" />{readingTime(project.body)}</span>
     </div>
     <h1 class="mt-2 text-3xl font-semibold text-white">{title}</h1>
-    <p class="mt-1">{summary}</p>
-    {(demoUrl || repoUrl) && (
-      <div data-project-id={project.id} class="mt-4 flex flex-wrap gap-2">
-        {demoUrl && <a href={demoUrl} target="_blank" data-event="project_demo_clicked" class={outlineButton}><Icon name="akar-icons:globe" class="size-4" />See Demo</a>}
-        {repoUrl && <a href={repoUrl} target="_blank" data-event="project_repository_clicked" class={outlineButton}><Icon name="akar-icons:link-out" class="size-4" />See Repository</a>}
+    <p class="mt-3 sm:text-lg">{intro}</p>
+    {actions.length > 0 && (
+      <div data-project-id={project.id} class="mt-5 flex flex-wrap gap-2">
+        {actions.map(({ href, label, icon, event }) => (
+          <a href={href} target="_blank" data-event={event} class={outlineButton}><Icon name={icon} class="size-4" />{label}</a>
+        ))}
       </div>
     )}
   </Container>
