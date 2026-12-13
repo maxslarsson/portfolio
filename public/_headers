@@ -1,0 +1,3 @@
+# Cloudflare marks workers.dev previews noindex itself, but not previews on a custom domain
+https://:branch.preview.maxlarsson.dev/*
+	X-Robots-Tag: noindex
