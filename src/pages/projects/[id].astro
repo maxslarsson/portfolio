@@ -31,7 +31,7 @@ const navCard =
 ---
 
 <PageLayout title={title} description={summary}>
-  <Container class="pt-36 pb-5 motion-safe:animate-fade-up">
+  <Container class="pt-36 pb-5 motion-safe:animate-fade-up" data-project-id={project.id}>
     <a
       href="/projects"
       class="group flex w-fit items-center gap-1.5 rounded-sm border p-1.5 text-sm transition-colors border-white/20 hover:bg-white/10 hover:text-white"
@@ -46,7 +46,7 @@ const navCard =
     <h1 class="mt-2 text-3xl font-semibold text-white">{title}</h1>
     <p class="mt-3 sm:text-lg">{intro}</p>
     {actions.length > 0 && (
-      <div data-project-id={project.id} class="mt-5 flex flex-wrap gap-2">
+      <div data-project-actions class="mt-5 flex flex-wrap gap-2">
         {actions.map(({ href, label, icon, event }) => (
           <a href={href} target="_blank" data-event={event} class={outlineButton}><Icon name={icon} class="size-4" />{label}</a>
         ))}
@@ -78,17 +78,9 @@ const navCard =
 </PageLayout>
 
 <script>
-  import posthog from "posthog-js"
+  import { captureProjectEvent, type ProjectEvent } from "@/lib/analytics"
 
-  const projectLinks = document.querySelector<HTMLElement>("[data-project-id]")
-  const projectId = projectLinks?.dataset.projectId
-
-  projectLinks?.querySelectorAll<HTMLAnchorElement>("[data-event]").forEach((link) => {
-    link.addEventListener("click", () => {
-      const event = link.dataset.event
-      if (!projectId || !event) return
-
-      posthog.capture(event, { project_id: projectId })
-    })
+  document.querySelectorAll<HTMLAnchorElement>("[data-project-actions] [data-event]").forEach((link) => {
+    link.addEventListener("click", () => captureProjectEvent(link.dataset.event as ProjectEvent, {}))
   })
 </script>
