@@ -11,6 +11,11 @@ tags:
   - iOS
 demoUrl: https://youtu.be/UM2jyaVaaSg
 repoUrl: https://github.com/maxslarsson/cornell-types-frontend
+hero:
+  type: video
+  src: /videos/cornell-types.mp4
+  poster: ../../assets/cornell-types-poster.jpg
+  alt: "A screen recording of the Cornell Types iPhone app in the iOS Simulator: signing up, taking the personality quiz, getting a type, and browsing the stats and profile pages."
 ---
 
 Six of us built it for Cornell AppDev's Fall 2023 Hack Challenge: three on the iOS app, two on the backend, and one designer. I worked on the iOS app with Alvaro Deras and David Lee.

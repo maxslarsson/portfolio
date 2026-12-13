@@ -11,6 +11,11 @@ tags:
   - Rust
   - U-Boot
 repoUrl: https://github.com/cornellrocketryteam/Software26-27
+hero:
+  type: image
+  src: ../../assets/sk-am64b.png
+  alt: "The red TI SK-AM64B circuit board, with the AM64x processor in the middle, two Ethernet ports and a USB port along the front edge, and rows of header pins."
+  caption: "The TI SK-AM64B, the board the fill station runs on. Photo: Texas Instruments."
 ---
 
 At our 2025 competition the fill station, the computer that loads nitrous into the rocket, started crashing at random. It was a Raspberry Pi running Raspberry Pi OS, and it had never done this in testing. It only happened at the competition, which is the worst place for it. Our best guess afterwards is overheating, but we still do not know for sure. Heat testing is now on our pre-competition checklist, since a lab in upstate New York is a poor stand-in for the Texas desert in June.

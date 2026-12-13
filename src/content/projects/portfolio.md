@@ -11,6 +11,10 @@ tags:
   - Cloudflare
 demoUrl: https://maxlarsson.dev
 repoUrl: https://github.com/maxslarsson/portfolio
+hero:
+  type: image
+  src: ../../assets/portfolio-home.png
+  alt: "The home page of this site, with a round photo of Max Larsson next to the heading \"Hello, I am Max Larsson\" and a short bio below it, on a black background with stars."
 ---
 
 I wanted somewhere to write about projects at more length than a resume bullet allows, and I wanted it to load fast and stay easy to change.
