@@ -8,8 +8,7 @@ import tailwindcss from '@tailwindcss/vite';
 
 import icon from 'astro-icon';
 
-import { satteri } from '@astrojs/markdown-satteri';
-import { chartPlugin } from './src/lib/charts/plugin.ts';
+import mdx from '@astrojs/mdx';
 
 // https://astro.build/config
 export default defineConfig({
@@ -21,10 +20,7 @@ export default defineConfig({
     provider: cacheCloudflare()
   },
 
-  integrations: [icon()],
-  markdown: {
-    processor: satteri({ hastPlugins: [chartPlugin] })
-  },
+  integrations: [icon(), mdx()],
   vite: {
     plugins: [tailwindcss()]
   },

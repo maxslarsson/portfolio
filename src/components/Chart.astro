@@ -1,0 +1,20 @@
+---
+import { charts, type ChartName } from "@/lib/charts/registry"
+
+interface Props {
+  name: ChartName
+  caption: string
+}
+
+const { name, caption } = Astro.props
+// MDX does not type-check props, so a misspelled name fails the build here
+if (!Object.hasOwn(charts, name)) {
+  throw new Error(`Unknown chart "${name}". Known charts: ${Object.keys(charts).join(", ")}`)
+}
+---
+
+<figure class="chart" data-chart={name}>
+  {/* holds the chart's height, so the text below does not move when it draws */}
+  <div class="chart-mount" style={`height: ${charts[name]().chart.height}px`}></div>
+  <figcaption>{caption}</figcaption>
+</figure>

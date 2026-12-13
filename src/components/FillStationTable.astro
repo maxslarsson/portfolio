@@ -1,0 +1,37 @@
+---
+import { fillStations, imageSizesMiB, type Year } from "@/lib/charts/fill-station"
+import { mib } from "@/lib/charts/fill-station-charts"
+
+const years = Object.keys(fillStations) as Year[]
+
+const rows: [label: string, cell: (year: Year) => string][] = [
+  ["Board", (year) => fillStations[year].board],
+  ["Operating system", (year) => fillStations[year].os],
+  ["Fill station software", (year) => fillStations[year].software],
+  ["Kernel", (year) => fillStations[year].kernel],
+  ["Kernel size", (year) => mib(imageSizesMiB[year].kernel)],
+  ["Root filesystem", (year) => mib(imageSizesMiB[year].rootfs)],
+  ["Whole image", (year) => mib(imageSizesMiB[year].image)],
+  ["Boots from", (year) => fillStations[year].bootsFrom],
+]
+---
+
+<table>
+  <thead>
+    <tr>
+      <th></th>
+      {years.map((year) => {
+        const { repoUrl } = fillStations[year]
+        return <th>{repoUrl ? <a href={repoUrl}>{year}</a> : year}</th>
+      })}
+    </tr>
+  </thead>
+  <tbody>
+    {rows.map(([label, cell]) => (
+      <tr>
+        <td>{label}</td>
+        {years.map((year) => <td>{cell(year)}</td>)}
+      </tr>
+    ))}
+  </tbody>
+</table>

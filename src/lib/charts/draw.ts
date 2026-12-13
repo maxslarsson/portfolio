@@ -1,6 +1,6 @@
 import Highcharts from "highcharts/esm/highcharts.js"
 import { captureProjectEvent } from "@/lib/analytics"
-import { charts } from "./registry.ts"
+import { charts, type ChartName } from "./registry.ts"
 import { theme } from "./theme.ts"
 
 Highcharts.setOptions(theme)
@@ -8,7 +8,7 @@ Highcharts.setOptions(theme)
 /** Draws every chart figure on the page and reports the first time a visitor inspects each mark. */
 export function drawCharts() {
   for (const figure of document.querySelectorAll<HTMLElement>("[data-chart]")) {
-    const chart = figure.dataset.chart!
+    const chart = figure.dataset.chart as ChartName
     const inspected = new Set<string>()
     const events: Highcharts.PointEventsOptionsObject = {
       mouseOver() {

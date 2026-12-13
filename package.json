@@ -10,14 +10,13 @@
     "dev": "astro dev",
     "build": "astro build",
     "check": "astro check",
-    "test": "node --test \"src/**/*.test.ts\"",
     "preview": "astro preview",
     "astro": "astro",
     "generate-types": "wrangler types"
   },
   "dependencies": {
     "@astrojs/cloudflare": "^14.4.8",
-    "@astrojs/markdown-satteri": "^0.4.10",
+    "@astrojs/mdx": "~8.1.6",
     "@tailwindcss/vite": "^4.3.5",
     "astro": "^7.4.12",
     "astro-icon": "^1.2.0",
@@ -29,7 +28,6 @@
     "@astrojs/check": "^0.9.12",
     "@iconify-json/akar-icons": "^1.2.7",
     "@tailwindcss/typography": "^0.5.20",
-    "@types/node": "^26.6.12",
     "typescript": "^6.0.3",
     "wrangler": "^4.162.0"
   }

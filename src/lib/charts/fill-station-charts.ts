@@ -16,7 +16,7 @@ const legendHeight = 32
 
 const round2 = (n: number) => Math.round(n * 100) / 100
 
-function mib(n: number) {
+export function mib(n: number) {
   const digits = n >= 100 ? 0 : 2
   return `${n.toLocaleString("en-US", { minimumFractionDigits: digits, maximumFractionDigits: digits })} MiB`
 }
