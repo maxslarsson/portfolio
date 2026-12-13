@@ -13,6 +13,8 @@ const STAIRWELL_CHROMA = [0.12, 0.16]
 // head and shoulders in fractions of the crop; everything outside prints as paper
 const HEAD = { x: 0.49, y: 0.38, rx: 0.31, ry: 0.27 }
 const SHOULDERS = { top: 0.58, full: 0.82, neck: 0.2 }
+// the face and neck: skin lit with cool light is as grey as the stairwell, so the stairwell test stays off it
+const FACE = { x: 0.49, y: 0.47, rx: 0.2, ry: 0.24 }
 const EDGE = 0.04
 
 const FLOYD_STEINBERG = [[1, 0, 7], [-1, 1, 3], [0, 1, 5], [1, 1, 1]]
@@ -30,8 +32,9 @@ const w = info.width
 const h = info.height
 const ramp = (v, [from, to]) => Math.min(1, Math.max(0, (v - from) / (to - from)))
 const stairwell = (l, chroma) => ramp(l, STAIRWELL_LUMINANCE) * (1 - ramp(chroma, STAIRWELL_CHROMA))
+const inside = (x, y, { x: cx, y: cy, rx, ry }) => 1 - ramp(Math.hypot((x - cx) / rx, (y - cy) / ry), [1, 1 + EDGE / rx])
 const subject = (x, y) => {
-  const head = 1 - ramp(Math.hypot((x - HEAD.x) / HEAD.rx, (y - HEAD.y) / HEAD.ry), [1, 1 + EDGE / HEAD.rx])
+  const head = inside(x, y, HEAD)
   const halfWidth = SHOULDERS.neck + ramp(y, [SHOULDERS.top, SHOULDERS.full]) * (0.5 - SHOULDERS.neck + EDGE)
   const body = ramp(y, [SHOULDERS.top - EDGE, SHOULDERS.top]) * (1 - ramp(Math.abs(x - 0.5), [halfWidth - EDGE, halfWidth]))
   return Math.max(head, body)
@@ -42,7 +45,9 @@ for (let i = 0; i < w * h; i++) {
   const l = 0.2126 * r + 0.7152 * g + 0.0722 * b
   const chroma = Math.max(r, g, b) - Math.min(r, g, b)
   const level = ramp(l, [BLACK, WHITE]) ** GAMMA
-  const background = Math.max(stairwell(l, chroma), 1 - subject((i % w) / w, Math.floor(i / w) / h))
+  const x = (i % w) / w
+  const y = Math.floor(i / w) / h
+  const background = Math.max(stairwell(l, chroma) * (1 - inside(x, y, FACE)), 1 - subject(x, y))
   lum[i] = level + (1 - level) * background
 }
 
