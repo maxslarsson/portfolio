@@ -1,7 +1,9 @@
 ---
 title: "Cornell Rocketry Ground Software"
 summary: "The web interface Cornell Rocketry used to watch telemetry, run launch procedures, and command the rocket and fill station at IREC 2025."
+order: 1
 date: 2025-06-10
+thumbnail: ../../assets/thumbnails/ground-software.jpg
 tags:
   - Next.js
   - TypeScript

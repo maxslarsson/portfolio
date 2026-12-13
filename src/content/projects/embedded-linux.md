@@ -1,7 +1,9 @@
 ---
 title: "Cornell Rocketry Embedded Linux"
 summary: "A custom Linux image for Cornell Rocketry's fill station: our own kernel, root filesystem, and bootloaders, built reproducibly with Nix and small enough to boot from flash."
+order: 2
 date: 2026-11-07
+thumbnail: ../../assets/thumbnails/embedded-linux.png
 tags:
   - Nix
   - Embedded Linux

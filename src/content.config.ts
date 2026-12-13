@@ -4,15 +4,18 @@ import { z } from "astro/zod"
 
 const projects = defineCollection({
   loader: glob({ pattern: "**/*.md", base: "./src/content/projects" }),
-  schema: z.object({
-    title: z.string(),
-    summary: z.string(),
-    date: z.coerce.date(),
-    tags: z.array(z.string()),
-    draft: z.boolean().default(false),
-    demoUrl: z.url().optional(),
-    repoUrl: z.url().optional(),
-  }),
+  schema: ({ image }) =>
+    z.object({
+      title: z.string(),
+      summary: z.string(),
+      order: z.number().int().positive(),
+      date: z.coerce.date(),
+      thumbnail: image().optional(),
+      tags: z.array(z.string()),
+      draft: z.boolean().default(false),
+      demoUrl: z.url().optional(),
+      repoUrl: z.url().optional(),
+    }),
 })
 
 export const collections = { projects }

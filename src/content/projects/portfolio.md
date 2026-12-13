@@ -1,7 +1,9 @@
 ---
 title: "Portfolio"
 summary: "This site: a small static Astro site deployed to Cloudflare."
+order: 5
 date: 2026-10-21
+thumbnail: ../../assets/thumbnails/portfolio.png
 tags:
   - Astro
   - Tailwind
