@@ -6,6 +6,7 @@ interface ProjectEvents {
   project_demo_clicked: NoProperties
   project_repository_clicked: NoProperties
   project_video_toggled: { action: "play" | "pause" }
+  project_chart_inspected: { chart: string; mark: string }
 }
 
 export type ProjectEvent = keyof ProjectEvents

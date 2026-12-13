@@ -1,0 +1,13 @@
+<style is:global>
+  /* without JavaScript nothing draws into the reserved space, so a chart figure shows only its caption */
+  @media (scripting: none) {
+    .chart-mount {
+      display: none;
+    }
+  }
+</style>
+
+<script>
+  // only pages with a chart download Highcharts
+  if (document.querySelector("[data-chart]")) import("@/lib/charts/draw").then(({ drawCharts }) => drawCharts())
+</script>

@@ -2,6 +2,7 @@
 import type { InferGetStaticPropsType } from "astro"
 import { render } from "astro:content"
 import Arrow from "@/components/Arrow.astro"
+import Charts from "@/components/Charts.astro"
 import Container from "@/components/Container.astro"
 import { Icon } from "astro-icon/components"
 import PageLayout from "@/layouts/PageLayout.astro"
@@ -60,6 +61,7 @@ const navCard =
     <article class="prose max-w-none pb-12 prose-invert">
       <Content />
     </article>
+    <Charts />
     <nav class="grid grid-cols-1 gap-4 sm:grid-cols-2">
       <a href={`/projects/${prev.id}`} class={navCard}>
         <Arrow class="rotate-180" />

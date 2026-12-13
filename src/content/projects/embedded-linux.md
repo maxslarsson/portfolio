@@ -22,6 +22,21 @@ At our 2025 competition the fill station, the computer that loads nitrous into t
 
 That was the problem. We were running a general-purpose operating system we had not built and could not fully explain, on the one computer that cannot be allowed to crash. Out of that, and out of my summer at [Northwood Space](https://www.northwoodspace.io) building NixOS images for embedded boards, came the idea of doing it properly: pick our own embedded Linux board, and compile our own kernel, device tree, and root filesystem for it.
 
+## Three years of the fill station
+
+|  | 2024–25 | [2025–26](https://github.com/cornellrocketryteam/Software25-26) | [2026–27](https://github.com/cornellrocketryteam/Software26-27) |
+| --- | --- | --- | --- |
+| Board | Raspberry Pi 5 | TI SK-AM64B | TI SK-AM64B |
+| Operating system | Raspberry Pi OS | MixOS | MixOS |
+| Fill station software | C++ in Docker | Rust | Rust |
+| Kernel | Stock | Linux 6.18, own config | Linux 7.2, own config |
+| Kernel size | 8.86 MiB | 10.36 MiB | 4.49 MiB |
+| Root filesystem | 2,112 MiB | 9.65 MiB | 13.30 MiB |
+| Whole image | 2,628 MiB | 20.08 MiB | 17.86 MiB |
+| Boots from | NVMe drive on a HAT | SD card | 64 MiB flash |
+
+The 2024–25 sizes are from the stock Raspberry Pi OS Lite (64-bit) image of 19 November 2024, not from the drive in our fill station.
+
 ## What we wanted
 
 Three things. The image should be small enough to live on the board's flash chip instead of an SD card. It should boot fast, so a power cycle on the pad costs seconds. And it should be reproducible, so the image on the fill station is exactly the one in the repository and anyone on the team can rebuild it bit for bit.
@@ -34,17 +49,18 @@ The fill station is a [TI SK-AM64B](https://www.ti.com/tool/SK-AM64B) board. One
 
 The build also checks its own work. It verifies the pin configuration against the real board's device tree, and it fails if any piece is too large for its flash partition, so we find out at a desk rather than on the pad. At runtime the init system restarts the fill station program if it ever exits.
 
-## Three years of the fill station
+## This year's work
 
-|  | 2024–25 | [2025–26](https://github.com/cornellrocketryteam/Software25-26) | [2026–27](https://github.com/cornellrocketryteam/Software26-27) |
-| --- | --- | --- | --- |
-| Board | Raspberry Pi 5 | TI SK-AM64B | TI SK-AM64B |
-| Operating system | Raspberry Pi OS | MixOS | MixOS |
-| Fill station software | C++ in Docker | Rust | Rust |
-| Kernel | Stock | Linux 6.18, own config | Linux 7.2, own config |
-| Kernel size | n/a | 10.36 MiB | 4.49 MiB |
-| Root filesystem | n/a | 9.65 MiB | 13.30 MiB |
-| Whole image | n/a | 20.08 MiB | 17.86 MiB |
-| Boots from | NVMe drive on a HAT | SD card | 64 MiB flash |
+This year's work was on the kernel and on modernizing how we use Nix. We went through the kernel config and removed everything the board does not have, which cut the kernel to less than half its size even as the root filesystem grew.
 
-This year's work was on the kernel and on modernizing how we use Nix. We went through the kernel config and removed everything the board does not have, which cut the kernel to less than half its size even as the root filesystem grew. The whole system now fits in under a third of the flash partition set aside for it. I also restructured the Nix code around what I learned at Anduril, so the flake is organized into small modules and is much easier for a new member to find their way around.
+![How the 2025–26 and 2026–27 MixOS images split into the kernel, the root filesystem, and the rest](chart:fill-station-image)
+
+The stock Raspberry Pi OS image we ran in 2024–25 is so much larger than either MixOS image that it needs a chart of its own.
+
+![The stock Raspberry Pi OS Lite image from 2024–25 next to this year's MixOS image](chart:fill-station-stock)
+
+The whole system now fits in under a third of the [55.75 MiB flash partition](https://github.com/cornellrocketryteam/Software26-27/blob/5ed96414880f6397e4fc4c10265464c52b2c4b74/nix/mixos-modules/fill-station-base/fit/build-fit-image.nix#L37-L38) set aside for it.
+
+![This year's image in the flash partition it boots from](chart:fill-station-flash)
+
+I also restructured the Nix code around what I learned at Anduril, so the flake is organized into small modules and is much easier for a new member to find their way around.
