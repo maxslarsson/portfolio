@@ -182,8 +182,10 @@ const { Content } = await render(project)
   .action:focus-visible {
     border-color: var(--color-live);
   }
-  .action:hover svg {
-    translate: 3px 0;
+  @media (prefers-reduced-motion: no-preference) {
+    .action:hover svg {
+      translate: 3px 0;
+    }
   }
 
   .facts {
