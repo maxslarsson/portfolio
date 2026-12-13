@@ -5,6 +5,7 @@ import Arrow from "@/components/Arrow.astro"
 import Container from "@/components/Container.astro"
 import { Icon } from "astro-icon/components"
 import PageLayout from "@/layouts/PageLayout.astro"
+import ProjectHero from "@/components/ProjectHero.astro"
 import { getProjects, projectActions } from "@/lib/projects"
 import { formatDate, readingTime } from "@/lib/utils"
 
@@ -20,7 +21,7 @@ export async function getStaticPaths() {
 type Props = InferGetStaticPropsType<typeof getStaticPaths>
 
 const { project, prev, next } = Astro.props
-const { title, summary, intro, date } = project.data
+const { title, summary, intro, date, hero } = project.data
 const actions = projectActions(project.data)
 const { Content } = await render(project)
 
@@ -52,6 +53,7 @@ const navCard =
         ))}
       </div>
     )}
+    {hero && <ProjectHero hero={hero} />}
   </Container>
 
   <Container class="flex-1 py-5 motion-safe:animate-fade-up" style="--i: 1">

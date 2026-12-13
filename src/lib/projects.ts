@@ -11,7 +11,7 @@ export async function getProjects() {
   return projects.sort((a, b) => a.data.order - b.data.order)
 }
 
-type ProjectData = CollectionEntry<"projects">["data"]
+export type ProjectData = CollectionEntry<"projects">["data"]
 
 export interface ProjectAction {
   href: string
