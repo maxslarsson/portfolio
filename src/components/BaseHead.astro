@@ -41,7 +41,7 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site)
   content="Max Larsson lettered on a mechanical drawing sheet, dimensioned as flight and embedded software, with the drawing number maxlarsson.dev."
 />
 <meta name="twitter:card" content="summary_large_image" />
-{graph && <script type="application/ld+json" set:html={JSON.stringify(graph).replaceAll("<", "\\u003c")} />}
+{graph && <script type="application/ld+json" set:html={JSON.stringify(graph)} />}
 
 <Font cssVariable="--font-atkinson" preload />
 
