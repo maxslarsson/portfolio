@@ -8,7 +8,6 @@ import PageLayout from "@/layouts/PageLayout.astro"
 import ProjectHero from "@/components/ProjectHero.astro"
 import SectionPills from "@/components/SectionPills.astro"
 import { getProjects, projectActions } from "@/lib/projects"
-import { OVERVIEW_ID, sectionPills } from "@/lib/sections"
 import { formatDate, readingTime } from "@/lib/utils"
 
 export async function getStaticPaths() {
@@ -26,7 +25,8 @@ const { project, prev, next } = Astro.props
 const { title, summary, intro, date, hero } = project.data
 const actions = projectActions(project.data)
 const { Content, headings } = await render(project)
-const sections = sectionPills(headings, project.body)
+const h2s = headings.filter(({ depth }) => depth === 2)
+const sections = h2s.length >= 3 ? [{ slug: "overview", text: "Overview" }, ...h2s] : []
 
 const actionButton =
   "group flex items-center gap-2 rounded-sm border px-3 py-1.5 text-xs transition md:text-sm lg:text-base focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
@@ -67,7 +67,7 @@ const navCard =
   <div class="flex-1">
     {sections.length > 0 && <SectionPills sections={sections} />}
     <Container class="py-5 motion-safe:animate-fade-up" style={`--i: ${sections.length > 0 ? 2 : 1}`}>
-      <article id={OVERVIEW_ID} class="prose max-w-none pb-12 prose-invert">
+      <article id="overview" class="prose max-w-none pb-12 prose-invert">
         <Content />
       </article>
       <nav class="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -91,19 +91,9 @@ const navCard =
 </PageLayout>
 
 <script>
-  import { watchActiveSection } from "@/lib/active-section"
-  import { captureProjectEvent, sectionViewTracker, type ProjectEvent } from "@/lib/analytics"
-  import { initSectionPills } from "@/lib/section-pills"
+  import { captureProjectEvent, type ProjectEvent } from "@/lib/analytics"
 
   document.querySelectorAll<HTMLAnchorElement>("[data-project-actions] [data-event]").forEach((link) => {
     link.addEventListener("click", () => captureProjectEvent(link.dataset.event as ProjectEvent, {}))
-  })
-
-  const bar = document.querySelector<HTMLElement>("[data-section-bar]")
-  const showActivePill = bar ? initSectionPills(bar) : undefined
-  const trackSectionView = sectionViewTracker()
-  watchActiveSection(document.querySelector("article")!, (id) => {
-    showActivePill?.(id)
-    trackSectionView(id)
   })
 </script>

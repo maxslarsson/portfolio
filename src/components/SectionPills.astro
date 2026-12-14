@@ -1,9 +1,8 @@
 ---
 import Container from "@/components/Container.astro"
-import type { Section } from "@/lib/sections"
 
 interface Props {
-  sections: Section[]
+  sections: { slug: string; text: string }[]
 }
 
 const { sections } = Astro.props
@@ -19,14 +18,67 @@ const { sections } = Astro.props
       aria-label="On this page"
       class="-mx-5 flex h-full items-center gap-2 overflow-x-auto px-5 scrollbar-none motion-safe:scroll-smooth data-fade-start:mask-l-from-[calc(100%-2rem)] data-fade-end:mask-r-from-[calc(100%-2rem)]"
     >
-      {sections.map(({ id, title }) => (
+      {sections.map(({ slug, text }) => (
         <a
-          href={`#${id}`}
+          href={`#${slug}`}
           class="flex h-8 shrink-0 items-center rounded-full border border-white/20 px-3 text-sm whitespace-nowrap transition-colors hover:bg-white/10 hover:text-white aria-[current=true]:border-white aria-[current=true]:bg-white aria-[current=true]:text-black"
         >
-          {title}
+          {text}
         </a>
       ))}
     </nav>
   </Container>
 </div>
+
+<script>
+  import { captureProjectEvent } from "@/lib/analytics"
+
+  /** Slack for subpixel landings and whole-pixel offsetTop, so a heading an anchor jump just landed counts as crossed. */
+  const SLACK_PX = 2
+
+  /** Layout position on the page, which the entrance slide's transform does not shift. */
+  function pageTop(element: HTMLElement) {
+    let top = 0
+    for (let e: Element | null = element; e instanceof HTMLElement; e = e.offsetParent) top += e.offsetTop
+    return top
+  }
+
+  const root = document.documentElement
+  const bar = document.querySelector<HTMLElement>("[data-section-bar]")!
+  const row = bar.querySelector("nav")!
+  const pills = [...row.querySelectorAll("a")]
+  const targets = pills.map((pill) => document.getElementById(pill.getAttribute("href")!.slice(1))!)
+  const stuckTop = parseFloat(getComputedStyle(bar).top)
+  let active = -1
+
+  const updateStuck = () => bar.toggleAttribute("data-stuck", bar.parentElement!.getBoundingClientRect().top < stuckTop)
+  const updateFades = () => {
+    row.toggleAttribute("data-fade-start", row.scrollLeft > 0)
+    row.toggleAttribute("data-fade-end", row.scrollLeft + row.clientWidth < row.scrollWidth - 1)
+  }
+  const updateActive = () => {
+    const line = scrollY + parseFloat(getComputedStyle(root).scrollPaddingTop) + SLACK_PX
+    const scrolledToEnd = scrollY + innerHeight >= root.scrollHeight - 1
+    const index = scrolledToEnd ? pills.length - 1 : targets.findLastIndex((target) => pageTop(target) <= line)
+    if (index === active) return
+    active = index
+    pills.forEach((pill, i) => (pill.ariaCurrent = i === index ? "true" : null))
+    const pill = pills[index]
+    if (!pill) return
+    const left = pill.getBoundingClientRect().left - row.getBoundingClientRect().left + row.scrollLeft
+    row.scrollTo({ left: left - (row.clientWidth - pill.offsetWidth) / 2 })
+  }
+
+  addEventListener("scroll", updateStuck, { passive: true })
+  addEventListener("scroll", updateActive, { passive: true })
+  addEventListener("resize", updateFades)
+  addEventListener("resize", updateActive)
+  row.addEventListener("scroll", updateFades, { passive: true })
+  updateStuck()
+  updateFades()
+  updateActive()
+
+  pills.forEach((pill, i) => {
+    pill.addEventListener("click", () => captureProjectEvent("project_section_jumped", { section_id: targets[i].id }))
+  })
+</script>
