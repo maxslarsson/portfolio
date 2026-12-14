@@ -14,7 +14,7 @@ import PageLayout from "@/layouts/PageLayout.astro"
 
   <section class="relative min-h-svh w-full">
     <!-- top offsets put the horizon in the gap between the headshot and the prose; keep in sync with the content's top padding -->
-    <div class="absolute inset-0 top-53 z-10 overflow-hidden md:top-73">
+    <div class="absolute inset-0 top-53 overflow-hidden md:top-73">
       <div class="absolute top-0 left-1/2 aspect-square min-h-svh w-[250vw] -translate-x-1/2 rounded-full bg-linear-to-b from-0% to-transparent to-5% p-px from-white/75">
         <div class="flex size-full justify-center overflow-hidden rounded-full p-px bg-black">
           <div class="h-20 w-full rounded-full blur-3xl bg-white/25"></div>
@@ -40,7 +40,7 @@ import PageLayout from "@/layouts/PageLayout.astro"
         </div>
       </div>
 
-      <article class="prose mt-14 max-w-none prose-invert relative z-10 motion-safe:animate-fade-up" style="--i: 1">
+      <article class="prose mt-14 max-w-none prose-invert motion-safe:animate-fade-up" style="--i: 1">
         <p>
           I'm a senior at Cornell University studying computer science. I work on embedded software that is deployed
           everywhere.
@@ -60,7 +60,7 @@ import PageLayout from "@/layouts/PageLayout.astro"
         <p>Outside of work I play soccer, rock climb, grill, and watch Formula 1.</p>
       </article>
 
-      <div class="-ml-2 mt-6 flex flex-wrap gap-1 relative z-10 motion-safe:animate-fade-up" style="--i: 2">
+      <div class="-ml-2 mt-6 flex flex-wrap gap-1 motion-safe:animate-fade-up" style="--i: 2">
         {SOCIALS.map(({ name, icon, href }) => (
           <a
             href={href}
