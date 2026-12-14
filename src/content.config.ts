@@ -6,7 +6,7 @@ const publicPath = z.string().startsWith("/")
 const caption = z.string().optional()
 
 const projects = defineCollection({
-  loader: glob({ pattern: "**/*.md", base: "./src/content/projects" }),
+  loader: glob({ pattern: "**/*.{md,mdx}", base: "./src/content/projects" }),
   schema: ({ image }) => {
     const hero = z.discriminatedUnion("type", [
       z.object({

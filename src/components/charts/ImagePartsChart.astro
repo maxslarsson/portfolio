@@ -1,0 +1,34 @@
+---
+import BarChart from "./BarChart.astro"
+import { change, formatMiB, imageSizesMiB, markId, mib, share } from "@/lib/charts/fill-station"
+
+const years = ["2025–26", "2026–27"] as const
+const parts = [
+  { part: "kernel", name: "Kernel" },
+  { part: "rootfs", name: "Root filesystem" },
+  { part: "other", name: "Other" },
+] as const
+
+const stacks = parts.map(({ part, name }) => ({
+  name,
+  segments: years.map((year, row) => {
+    const { kernel, rootfs, image } = imageSizesMiB[year]
+    const size = { kernel, rootfs, other: image - kernel - rootfs }[part]
+    const previous = years[row - 1]
+    const details = [`${share(size, image)} of the ${mib(image)} image`]
+    if (part === "other") details.push("The image minus its kernel and root filesystem")
+    else if (previous) details.push(change(imageSizesMiB[previous][part], size, previous))
+    return { id: markId(year, part), title: `${name}, ${year}`, value: mib(size), details, size, label: formatMiB(size) }
+  }),
+}))
+---
+
+<BarChart
+  chart="fill-station-image"
+  caption="How the 2025–26 and 2026–27 MixOS images split into the kernel, the root filesystem, and the rest"
+  barHeight={28}
+  scale={Math.max(...years.map((year) => imageSizesMiB[year].image))}
+  rows={years.map((year) => ({ name: year, value: mib(imageSizesMiB[year].image) }))}
+  stacks={stacks}
+  legend
+/>

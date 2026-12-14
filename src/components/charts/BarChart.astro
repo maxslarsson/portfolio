@@ -1,0 +1,85 @@
+---
+import type { Options, PointOptionsObject } from "highcharts"
+import { ink, markCustom, type Mark } from "@/lib/charts/theme"
+
+interface Segment extends Mark {
+  /** Sent as `mark` in the `project_chart_inspected` event. */
+  id: string
+  size: number
+  label?: string
+  labelColor?: string
+}
+
+interface Props {
+  /** Sent as `chart` in the `project_chart_inspected` event. */
+  chart: string
+  caption: string
+  barHeight: number
+  /** The size a bar the full width of the chart stands for. */
+  scale: number
+  rows: { name: string; value: string }[]
+  /** One stacked series each: a segment in every row, in row order. */
+  stacks: { name: string; color?: string; segments: Segment[] }[]
+  legend?: boolean
+}
+
+const { chart, caption, barHeight, scale, rows, stacks, legend = false } = Astro.props
+
+const narrowestPlot = 280
+const labelSize = 12
+const minTargetPx = 24
+const minBarPx = 3
+const headingHeight = 16
+const barGap = 6
+const rowGap = 20
+const legendHeight = 32
+
+function point({ id, size, label, labelColor, title, value, details }: Segment): PointOptionsObject {
+  const narrowestWidth = (size / scale) * narrowestPlot
+  const labelFits = label !== undefined && label.length * labelSize * 0.6 + 16 <= narrowestWidth
+  return {
+    id,
+    y: size,
+    custom: markCustom({ title, value, details }),
+    dataLabels: labelFits ? { enabled: true, format: label, ...(labelColor && { color: labelColor }) } : undefined,
+    // a transparent border widens the hover target of a bar too thin to point at
+    ...(narrowestWidth < minTargetPx ? { borderWidth: 16, borderColor: "transparent" } : {}),
+  }
+}
+
+const band = headingHeight + barGap + barHeight + rowGap
+const height = (legend ? legendHeight : 0) + rows.length * band - rowGap
+const options: Options = {
+  chart: {
+    type: "bar",
+    height,
+    // the axis pads the last row like the others; pushing that padding below the chart ends it at the last bar
+    marginBottom: -rowGap,
+  },
+  legend: { enabled: legend },
+  // each row's heading sits at the top of its band, and its bar below it
+  xAxis: {
+    categories: rows.map(({ name, value }) => `${name} <span style="color: ${ink}; font-weight: bold">${value}</span>`),
+    labels: { y: 12 - band / 2 },
+  },
+  // room past the end of the scale for a thin last segment to reach its minimum length, so it stays in the plot, where taps count
+  yAxis: { max: scale * (1 + minBarPx / narrowestPlot) },
+  plotOptions: {
+    bar: {
+      pointWidth: barHeight,
+      pointPlacement: (headingHeight + barGap + barHeight / 2 - band / 2) / band,
+      minPointLength: minBarPx,
+    },
+  },
+  series: stacks.map(({ name, color, segments }) => ({ type: "bar", name, color, data: segments.map(point) })),
+}
+---
+
+<figure data-chart={chart} data-bar-chart>
+  <div class="noscript:hidden" style={`height: ${height}px`} data-options={JSON.stringify(options)}></div>
+  <figcaption>{caption}</figcaption>
+</figure>
+
+<script>
+  import("@/lib/charts/draw").then(({ drawChart }) => document.querySelectorAll<HTMLElement>("[data-bar-chart]").forEach(drawChart))
+</script>

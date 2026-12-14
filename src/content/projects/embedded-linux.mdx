@@ -18,9 +18,30 @@ hero:
   caption: "The TI SK-AM64B, the board the fill station runs on. Photo: Texas Instruments."
 ---
 
+import FlashChart from "@/components/charts/FlashChart.astro"
+import ImagePartsChart from "@/components/charts/ImagePartsChart.astro"
+import StockImageChart from "@/components/charts/StockImageChart.astro"
+import { flashMiB, imageSizesMiB as size, mib } from "@/lib/charts/fill-station"
+
 At our 2025 competition the fill station, the computer that loads nitrous into the rocket, started crashing at random. It was a Raspberry Pi running Raspberry Pi OS, and it had never done this in testing. It only happened at the competition, which is the worst place for it. Our best guess afterwards is overheating, but we still do not know for sure. Heat testing is now on our pre-competition checklist, since a lab in upstate New York is a poor stand-in for the Texas desert in June.
 
 That was the problem. We were running a general-purpose operating system we had not built and could not fully explain, on the one computer that cannot be allowed to crash. Out of that, and out of my summer at [Northwood Space](https://www.northwoodspace.io) building NixOS images for embedded boards, came the idea of doing it properly: pick our own embedded Linux board, and compile our own kernel, device tree, and root filesystem for it.
+
+## Three years of the fill station
+
+|  | 2024–25 | [2025–26](https://github.com/cornellrocketryteam/Software25-26) | [2026–27](https://github.com/cornellrocketryteam/Software26-27) |
+| --- | --- | --- | --- |
+| Board | Raspberry Pi 5 | TI SK-AM64B | TI SK-AM64B |
+| Operating system | Raspberry Pi OS | MixOS | MixOS |
+| Fill station software | C++ in Docker | Rust | Rust |
+| Kernel | Stock | Linux 6.18, own config | Linux 7.2, own config |
+| Kernel size | {mib(size["2024–25"].kernel)} | {mib(size["2025–26"].kernel)} | {mib(size["2026–27"].kernel)} |
+| Root filesystem | {mib(size["2024–25"].rootfs)} | {mib(size["2025–26"].rootfs)} | {mib(size["2026–27"].rootfs)} |
+| Whole image | {mib(size["2024–25"].image)} | {mib(size["2025–26"].image)} | {mib(size["2026–27"].image)} |
+| Boots from | NVMe drive on a HAT | SD card | {mib(flashMiB)} flash |
+| Boot time | About 60 s | About 10 s | Under 5 s |
+
+The 2024–25 sizes are from the stock Raspberry Pi OS (64-bit) image of 19 November 2024, not from the drive in our fill station. The boot times are rough estimates.
 
 ## What we wanted
 
@@ -34,17 +55,20 @@ The fill station is a [TI SK-AM64B](https://www.ti.com/tool/SK-AM64B) board. One
 
 The build also checks its own work. It verifies the pin configuration against the real board's device tree, and it fails if any piece is too large for its flash partition, so we find out at a desk rather than on the pad. At runtime the init system restarts the fill station program if it ever exits.
 
-## Three years of the fill station
+## This year's work
 
-|  | 2024–25 | [2025–26](https://github.com/cornellrocketryteam/Software25-26) | [2026–27](https://github.com/cornellrocketryteam/Software26-27) |
-| --- | --- | --- | --- |
-| Board | Raspberry Pi 5 | TI SK-AM64B | TI SK-AM64B |
-| Operating system | Raspberry Pi OS | MixOS | MixOS |
-| Fill station software | C++ in Docker | Rust | Rust |
-| Kernel | Stock | Linux 6.18, own config | Linux 7.2, own config |
-| Kernel size | n/a | 10.36 MiB | 4.49 MiB |
-| Root filesystem | n/a | 9.65 MiB | 13.30 MiB |
-| Whole image | n/a | 20.08 MiB | 17.86 MiB |
-| Boots from | NVMe drive on a HAT | SD card | 64 MiB flash |
+This year's work was on the kernel and on modernizing how we use Nix. We went through the kernel config and removed everything the board does not have, which cut the kernel to less than half its size even as the root filesystem grew.
 
-This year's work was on the kernel and on modernizing how we use Nix. We went through the kernel config and removed everything the board does not have, which cut the kernel to less than half its size even as the root filesystem grew. The whole system now fits in under a third of the flash partition set aside for it. I also restructured the Nix code around what I learned at Anduril, so the flake is organized into small modules and is much easier for a new member to find their way around.
+<ImagePartsChart />
+
+The stock Raspberry Pi OS image we ran in 2024–25 is so much larger than either MixOS image that it needs a chart of its own.
+
+<StockImageChart />
+
+The SK-AM64B has [{mib(flashMiB)} of flash](https://github.com/cornellrocketryteam/Software26-27/blob/5ed96414880f6397e4fc4c10265464c52b2c4b74/nix/mixos-modules/fill-station-base/ospi-image/default.nix#L1), and the whole system now takes up under a third of it.
+
+<FlashChart />
+
+Because the system is so small, we can set up A/B booting in the future. The flash would hold two copies of it, and two copies of today's image take only {mib(2 * size["2026–27"].image)}. The fill station would boot from one copy and install updates to the other, and if an update ever broke it, we could roll back to the copy that last worked.
+
+I also restructured the Nix code around what I learned at Anduril, so the flake is organized into small modules and is much easier for a new member to find their way around.
