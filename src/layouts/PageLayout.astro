@@ -1,4 +1,5 @@
 ---
+import type { Graph } from "schema-dts"
 import "@/styles/global.css"
 import BaseHead from "@/components/BaseHead.astro"
 import Header from "@/components/Header.astro"
@@ -7,9 +8,10 @@ import { SITE } from "@/consts"
 interface Props {
   title?: string
   description?: string
+  graph?: Graph
 }
 
-const { title, description = SITE.description } = Astro.props
+const { title, description = SITE.description, graph } = Astro.props
 ---
 
 <!doctype html>
@@ -18,7 +20,8 @@ const { title, description = SITE.description } = Astro.props
   class="overflow-y-scroll antialiased motion-safe:scroll-smooth scheme-dark bg-black text-white/75"
 >
   <head>
-    <BaseHead title={title ? `${title} | ${SITE.title}` : SITE.title} description={description} />
+    <BaseHead title={title ? `${title} | ${SITE.title}` : `${SITE.title} | ${SITE.tagline}`} description={description} />
+    {graph && <script type="application/ld+json" set:html={JSON.stringify(graph)} />}
   </head>
   <body class="flex min-h-dvh flex-col">
     <Header />
