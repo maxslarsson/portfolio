@@ -9,7 +9,7 @@ const isCurrent = (href: string) => (href === "/" ? pathname === "/" : pathname.
 
 <header
   id="header"
-  class="fixed top-0 z-50 h-16 w-full border-b border-transparent transition data-scrolled:backdrop-blur-xs data-scrolled:backdrop-saturate-200 data-scrolled:border-white/25 data-scrolled:bg-black/50"
+  class="fixed top-0 z-50 h-(--header-height) w-full border-b border-transparent transition data-scrolled:backdrop-blur-xs data-scrolled:backdrop-saturate-200 data-scrolled:border-white/25 data-scrolled:bg-black/50"
 >
   <Container class="grid h-full grid-cols-[1fr_auto_1fr] items-center">
     <nav class="col-start-2 hidden items-center gap-1 text-sm md:flex">

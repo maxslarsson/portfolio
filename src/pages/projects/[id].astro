@@ -6,6 +6,7 @@ import Container from "@/components/Container.astro"
 import { Icon } from "astro-icon/components"
 import PageLayout from "@/layouts/PageLayout.astro"
 import ProjectHero from "@/components/ProjectHero.astro"
+import SectionPills from "@/components/SectionPills.astro"
 import { getProjects, projectActions } from "@/lib/projects"
 import { formatDate, readingTime } from "@/lib/utils"
 
@@ -23,7 +24,9 @@ type Props = InferGetStaticPropsType<typeof getStaticPaths>
 const { project, prev, next } = Astro.props
 const { title, summary, intro, date, hero } = project.data
 const actions = projectActions(project.data)
-const { Content } = await render(project)
+const { Content, headings } = await render(project)
+const h2s = headings.filter(({ depth }) => depth === 2)
+const sections = h2s.length >= 3 ? [{ slug: "overview", text: "Overview" }, ...h2s] : []
 
 const actionButton =
   "group flex items-center gap-2 rounded-sm border px-3 py-1.5 text-xs transition md:text-sm lg:text-base focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
@@ -60,27 +63,31 @@ const navCard =
     {hero && <ProjectHero hero={hero} />}
   </Container>
 
-  <Container class="flex-1 py-5 motion-safe:animate-fade-up" style="--i: 1">
-    <article class="prose max-w-none pb-12 prose-invert">
-      <Content />
-    </article>
-    <nav class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-      <a href={`/projects/${prev.id}`} class={navCard}>
-        <Arrow class="rotate-180" />
-        <div>
-          <div class="text-sm uppercase">Prev</div>
-          <div class="mt-3 font-semibold text-white">{prev.data.title}</div>
-        </div>
-      </a>
-      <a href={`/projects/${next.id}`} class:list={[navCard, "justify-between text-right"]}>
-        <div>
-          <div class="text-sm uppercase">Next</div>
-          <div class="mt-3 font-semibold text-white">{next.data.title}</div>
-        </div>
-        <Arrow />
-      </a>
-    </nav>
-  </Container>
+  <!-- the sticky section bar needs a parent that spans the article -->
+  <div class="flex-1">
+    {sections.length > 0 && <SectionPills sections={sections} />}
+    <Container class="py-5 motion-safe:animate-fade-up" style={`--i: ${sections.length > 0 ? 2 : 1}`}>
+      <article id="overview" class="prose max-w-none pb-12 prose-invert">
+        <Content />
+      </article>
+      <nav class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <a href={`/projects/${prev.id}`} class={navCard}>
+          <Arrow class="rotate-180" />
+          <div>
+            <div class="text-sm uppercase">Prev</div>
+            <div class="mt-3 font-semibold text-white">{prev.data.title}</div>
+          </div>
+        </a>
+        <a href={`/projects/${next.id}`} class:list={[navCard, "justify-between text-right"]}>
+          <div>
+            <div class="text-sm uppercase">Next</div>
+            <div class="mt-3 font-semibold text-white">{next.data.title}</div>
+          </div>
+          <Arrow />
+        </a>
+      </nav>
+    </Container>
+  </div>
 </PageLayout>
 
 <script>

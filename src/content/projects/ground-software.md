@@ -46,7 +46,7 @@ The app uses Next.js Server Actions for this. The function that sends a command 
 
 The controls page exposes every actuator directly. On the fill station side that is the quick disconnect motor, the igniter, a solenoid valve, and the ball valve. On the rocket it is the vent valve, the main valve, and launch, plus timed sequences such as vent, then ignite, then launch with adjustable delays between each step. Every button shows the state it last commanded and asks for confirmation before it sends anything.
 
-## Conops
+## Launch-day procedures
 
 ![The Pre-Fill conops page, showing only the valves and quick disconnect for that step, a live pressure reading, and previous and next page buttons](../../assets/ground-conops.png)
 
