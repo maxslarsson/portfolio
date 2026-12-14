@@ -1,5 +1,6 @@
 ---
 import type { Options } from "highcharts"
+import type { ChartData } from "@/lib/charts/draw"
 import { escapeHtml, ink, markCustom, markFormat, muted } from "@/lib/charts/theme"
 
 interface PipelineNode {
@@ -231,8 +232,8 @@ const options: Options = {
 }
 ---
 
-<figure data-chart="flick-pipeline" data-flick-pipeline>
-  <div class="mx-auto max-w-104 noscript:hidden" style={`height: ${height}px`} data-options={JSON.stringify(options)}></div>
+<figure>
+  <div class="mx-auto max-w-104 noscript:hidden" style={`height: ${height}px`} data-flick-pipeline data-chart={JSON.stringify({ chart: "flick-pipeline", options } satisfies ChartData)}></div>
   <figcaption>{caption}</figcaption>
 </figure>
 
@@ -255,7 +256,5 @@ const options: Options = {
 </style>
 
 <script>
-  Promise.all([import("@/lib/charts/draw"), import("@/lib/charts/treegraph")]).then(([{ drawChart }]) =>
-    document.querySelectorAll<HTMLElement>("[data-flick-pipeline]").forEach(drawChart),
-  )
+  Promise.all([import("@/lib/charts/draw"), import("@/lib/charts/treegraph")]).then(([{ drawCharts }]) => drawCharts("flick-pipeline"))
 </script>

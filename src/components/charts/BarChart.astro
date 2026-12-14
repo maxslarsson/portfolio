@@ -1,5 +1,6 @@
 ---
 import type { Options, PointOptionsObject } from "highcharts"
+import type { ChartData } from "@/lib/charts/draw"
 import { ink, markCustom, type Mark } from "@/lib/charts/theme"
 
 interface Segment extends Mark {
@@ -77,11 +78,11 @@ const options: Options = {
 }
 ---
 
-<figure data-chart={chart} data-bar-chart>
-  <div class="noscript:hidden" style={`height: ${height}px`} data-options={JSON.stringify(options)}></div>
+<figure>
+  <div class="noscript:hidden" style={`height: ${height}px`} data-bar-chart data-chart={JSON.stringify({ chart, options } satisfies ChartData)}></div>
   <figcaption>{caption}</figcaption>
 </figure>
 
 <script>
-  import("@/lib/charts/draw").then(({ drawChart }) => document.querySelectorAll<HTMLElement>("[data-bar-chart]").forEach(drawChart))
+  import("@/lib/charts/draw").then(({ drawCharts }) => drawCharts("bar-chart"))
 </script>
