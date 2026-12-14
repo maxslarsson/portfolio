@@ -19,5 +19,6 @@ export function drawChart(figure: HTMLElement) {
   const options: Highcharts.Options = JSON.parse(mount.dataset.options!)
   // a chart only shows data, so clicks stop here and Highcharts' click actions, such as hiding a series from the legend, never run
   mount.addEventListener("click", (event) => event.stopPropagation(), { capture: true })
+  mount.setAttribute("aria-hidden", "true")
   Highcharts.chart(mount, Highcharts.merge(options, { plotOptions: { series: { point: { events } } } }))
 }
