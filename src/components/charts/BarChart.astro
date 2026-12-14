@@ -51,8 +51,6 @@ function point({ id, size, label, labelColor, title, value, details }: Segment):
 const band = headingHeight + barGap + barHeight + rowGap
 const height = (legend ? legendHeight : 0) + rows.length * band - rowGap
 const options: Options = {
-  // the charts have no Highcharts title, so screen readers would call each one "Chart"
-  lang: { accessibility: { defaultChartTitle: caption } },
   chart: {
     type: "bar",
     height,

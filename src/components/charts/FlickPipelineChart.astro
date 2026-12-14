@@ -187,8 +187,6 @@ function point(node: PipelineNode, parent: string | undefined) {
 const row = (id: string) => pipeline.findIndex((node) => node.id === id) + 1
 const height = legendHeight + pipeline.length * (nodeHeight + rowGap) - rowGap
 const options: Options = {
-  // Highcharts 13.1.1's accessibility module hides every treegraph level below the root from screen readers, so it stays off here and the article text describes the pipeline
-  accessibility: { enabled: false },
   chart: { inverted: true, height },
   legend: { alignColumns: false },
   xAxis: { visible: false },

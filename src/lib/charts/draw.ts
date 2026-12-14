@@ -1,5 +1,4 @@
 import Highcharts from "highcharts/esm/highcharts.js"
-import "highcharts/esm/modules/accessibility.js"
 import { captureProjectEvent } from "@/lib/analytics"
 import { theme } from "./theme.ts"
 
@@ -27,12 +26,13 @@ export function drawCharts(kind: "bar-chart" | "flick-pipeline") {
       },
     }
     // a chart only shows data, so clicks stop here and Highcharts' click actions, such as hiding
-    // a series from the legend, never run. Screen readers don't get the legend as buttons either
+    // a series from the legend, never run
     mount.addEventListener("click", (event) => event.stopPropagation(), { capture: true })
+    // the caption and the article text say what the chart shows, so screen readers skip the drawing
+    mount.setAttribute("aria-hidden", "true")
     Highcharts.chart(
       mount,
       Highcharts.merge(options, {
-        legend: { accessibility: { enabled: false } },
         plotOptions: { series: { point: { events } } },
       }),
     )
