@@ -13,12 +13,17 @@ export interface Mark {
   details: string[]
 }
 
-const escapeHtml = (text: string) => text.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;")
+export const escapeHtml = (text: string) => text.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;")
 
 /** A point's `custom` field, which the tooltip format below reads. Highcharts reads format output as HTML, so the text is escaped. */
 export const markCustom = ({ title, value, details }: Mark): Mark => ({ title: escapeHtml(title), value: escapeHtml(value), details: details.map(escapeHtml) })
 
-const markFormat = `{point.custom.title}<br><span style="color: ${ink}; font-size: 16px; font-weight: bold">{point.custom.value}</span>{#each point.custom.details}<br>{this}{/each}`
+export const markFormat =
+  `<div style="width: max-content; max-width: 264px">` +
+  `<span style="display: block">{point.custom.title}</span>` +
+  `<span style="display: block; margin-top: 2px; color: ${ink}; font-size: 16px; font-weight: bold">{point.custom.value}</span>` +
+  `{#each point.custom.details}<span style="display: block; margin-top: 6px">{this}</span>{/each}` +
+  `</div>`
 
 export const theme: Options = {
   // the accessibility module is not loaded, and this is the documented way to silence its warning
@@ -44,9 +49,10 @@ export const theme: Options = {
     backgroundColor: "#111111",
     borderColor: "rgba(255, 255, 255, 0.2)",
     borderRadius: 6,
-    padding: 10,
+    padding: 12,
     shadow: false,
-    style: { color: "rgba(255, 255, 255, 0.75)", fontSize: "13px", width: 288, zIndex: 60 },
+    useHTML: true,
+    style: { color: "rgba(255, 255, 255, 0.75)", fontSize: "13px", lineHeight: "1.45", whiteSpace: "normal", zIndex: 60 },
     headerFormat: "",
     pointFormat: markFormat,
   },
