@@ -186,10 +186,9 @@ function point(node: PipelineNode, parent: string | undefined) {
 
 const row = (id: string) => pipeline.findIndex((node) => node.id === id) + 1
 const height = legendHeight + pipeline.length * (nodeHeight + rowGap) - rowGap
-const caption = "The Flick compiler’s stages and the data each one passes to the next, from a source file to an executable"
 const options: Options = {
-  accessibility: { typeDescription: "Flowchart" },
-  lang: { accessibility: { defaultChartTitle: caption } },
+  // Highcharts 13.1.1's accessibility module hides every treegraph level below the root from screen readers, so it stays off here and the article text describes the pipeline
+  accessibility: { enabled: false },
   chart: { inverted: true, height },
   legend: { alignColumns: false },
   xAxis: { visible: false },
@@ -198,7 +197,6 @@ const options: Options = {
     ...Object.values(styles).map(({ name, marker }) => ({ type: "scatter" as const, name, data: [], marker: { symbol: "square", radius: 6, ...marker } })),
     {
       type: "treegraph",
-      accessibility: { descriptionFormat: "Compiler pipeline, {series.points.length} nodes" },
       showInLegend: false,
       data: [
         ...pipeline.map((node, i) => point(node, pipeline[i - 1]?.id)),
@@ -234,7 +232,7 @@ const options: Options = {
 
 <figure>
   <div class="mx-auto max-w-104 noscript:hidden" style={`height: ${height}px`} data-flick-pipeline data-chart={JSON.stringify({ chart: "flick-pipeline", options } satisfies ChartData)}></div>
-  <figcaption>{caption}</figcaption>
+  <figcaption>The Flick compiler’s stages and the data each one passes to the next, from a source file to an executable</figcaption>
 </figure>
 
 <style>

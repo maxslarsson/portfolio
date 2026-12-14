@@ -62,12 +62,11 @@ export const theme: Options = {
     pointFormat: markFormat,
   },
   xAxis: {
-    accessibility: { enabled: false },
     lineWidth: 0,
     tickLength: 0,
     labels: { align: "left", reserveSpace: false, x: 0, style: { color: muted, fontSize: "13px", whiteSpace: "nowrap" } },
   },
-  yAxis: { accessibility: { enabled: false }, visible: false, min: 0, startOnTick: false, endOnTick: false, maxPadding: 0, reversedStacks: false },
+  yAxis: { visible: false, min: 0, startOnTick: false, endOnTick: false, maxPadding: 0, reversedStacks: false },
   plotOptions: {
     series: { inactiveOtherPoints: true, states: { inactive: { opacity: 0.3 } } },
     bar: {
