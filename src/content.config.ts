@@ -26,9 +26,7 @@ const projects = defineCollection({
 
     return z.object({
       title: z.string(),
-      seoTitle: z.string().optional(),
       summary: z.string(),
-      seoDescription: z.string().optional(),
       intro: z.string(),
       order: z.number().int().positive(),
       date: z.coerce.date(),

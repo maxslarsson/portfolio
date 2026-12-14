@@ -1,8 +1,6 @@
 ---
 title: "Portfolio"
-seoTitle: "Portfolio Site: Astro on Cloudflare"
-seoDescription: "How this site is built: static Astro and Tailwind on Cloudflare, with a Nix dev environment, CI checks and Renovate keeping dependencies current."
-summary: "This site: a small static Astro site deployed to Cloudflare."
+summary: "How this site is built: static Astro and Tailwind on Cloudflare, with a Nix dev environment, CI checks, and Renovate keeping dependencies current."
 intro: "The site you are on now: a small static Astro site on Cloudflare, set up so that adding a project means writing one text file, and so that it keeps its own software up to date and checks every change before it goes live."
 order: 5
 date: 2026-10-21

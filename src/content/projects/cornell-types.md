@@ -1,6 +1,5 @@
 ---
 title: "Cornell Types"
-seoTitle: "Cornell Types: iOS Myers-Briggs App"
 summary: "An iOS app for Cornell students to find their Myers-Briggs type and talk about it, built for Cornell AppDev's Fall 2023 Hack Challenge."
 intro: "My first iPhone app, built with five teammates for Cornell AppDev's Fall 2023 Hack Challenge. Cornell students take a short Myers-Briggs quiz, get a hand-drawn bear that matches their type, and post to a feed shared across campus."
 order: 4

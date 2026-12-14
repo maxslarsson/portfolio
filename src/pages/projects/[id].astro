@@ -23,8 +23,7 @@ export async function getStaticPaths() {
 type Props = InferGetStaticPropsType<typeof getStaticPaths>
 
 const { project, prev, next } = Astro.props
-const { title, seoTitle, summary, seoDescription, intro, date, hero } = project.data
-const description = seoDescription ?? summary
+const { title, summary, intro, date, hero } = project.data
 const actions = projectActions(project.data)
 const { Content, headings } = await render(project)
 const h2s = headings.filter(({ depth }) => depth === 2)
@@ -40,7 +39,7 @@ const navCard =
   "group flex items-center gap-3 rounded-lg border p-4 transition border-white/20 hover:bg-white/10 hover:text-white"
 ---
 
-<PageLayout title={seoTitle ?? title} description={description} graph={projectGraph(project, description)}>
+<PageLayout title={title} description={summary} graph={projectGraph(project)}>
   <Container class="pt-36 pb-5 motion-safe:animate-fade-up" data-project-id={project.id}>
     <a
       href="/projects/"

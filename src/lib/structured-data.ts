@@ -74,7 +74,7 @@ export function projectsGraph(): Graph {
   return graph(breadcrumbs(HOME, PROJECTS))
 }
 
-export function projectGraph({ id, data }: CollectionEntry<"projects">, description: string): Graph {
+export function projectGraph({ id, data }: CollectionEntry<"projects">): Graph {
   const page = url(`/projects/${id}/`)
   const code: SoftwareSourceCode[] = data.repoUrl
     ? [{ "@type": "SoftwareSourceCode", "@id": `${page}#code`, name: data.title, codeRepository: data.repoUrl }]
@@ -85,7 +85,7 @@ export function projectGraph({ id, data }: CollectionEntry<"projects">, descript
     url: page,
     mainEntityOfPage: page,
     headline: data.title,
-    description,
+    description: data.summary,
     inLanguage: "en",
     author: { "@type": "Person", "@id": PERSON_ID, name: SITE.title, url: url("/") },
     isPartOf: { "@id": WEBSITE_ID },
