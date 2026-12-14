@@ -21,6 +21,10 @@ export default defineConfig({
     provider: cacheCloudflare()
   },
 
+  image: {
+    layout: 'constrained'
+  },
+
   integrations: [icon(), mdx(), sitemap()],
   vite: {
     plugins: [tailwindcss()]
