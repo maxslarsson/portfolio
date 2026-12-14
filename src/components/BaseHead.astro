@@ -20,6 +20,7 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site)
 <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
 <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
 <link rel="manifest" href="/manifest.webmanifest" />
+<meta name="theme-color" content="#f4f6f5" />
 <link rel="canonical" href={canonicalURL} />
 <link rel="sitemap" href="/sitemap-index.xml" />
 
@@ -40,6 +41,8 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site)
 />
 <meta name="twitter:card" content="summary_large_image" />
 
-<Font cssVariable="--font-atkinson" preload />
+<Font cssVariable="--font-osifont" preload />
+<Font cssVariable="--font-b612" preload={[{ weight: 400, style: "normal" }]} />
+<Font cssVariable="--font-b612-mono" />
 
 <PostHog />

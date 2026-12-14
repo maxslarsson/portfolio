@@ -1,6 +1,6 @@
 ---
 import type { Options } from "highcharts"
-import { escapeHtml, ink, markCustom, markFormat, muted } from "@/lib/charts/theme"
+import { escapeHtml, graphite, ink, live, markCustom, markFormat, paper } from "@/lib/charts/theme"
 
 interface PipelineNode {
   id: string
@@ -148,37 +148,30 @@ const branch = {
 
 const codegenHandoff = "typed-ast"
 
-const colors = {
-  edge: "#6b6b6b",
-  artifact: "#1f1f1f",
-  stage: "#000000",
-  stageStroke: "#737373",
-  boundary: "#0d2747",
-  boundaryStroke: "#338ced",
-}
-const codeStyle = `color: ${muted}; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 10.5px`
+const codeStyle = "font-family: var(--font-code); font-size: 10.5px"
 
 const nodeHeight = 38
 const rowGap = 12
 const legendHeight = 52
 
 const styles = {
-  stage: { name: "Step", borderRadius: nodeHeight / 2, marker: { fillColor: colors.stage, lineColor: colors.stageStroke, lineWidth: 1 } },
-  artifact: { name: "Data", borderRadius: 4, marker: { fillColor: colors.artifact, lineColor: colors.artifact, lineWidth: 1 } },
+  stage: { name: "Step", text: ink, code: graphite, marker: { fillColor: paper, lineColor: ink, lineWidth: 2 } },
+  artifact: { name: "Data", text: ink, code: graphite, marker: { fillColor: paper, lineColor: ink, lineWidth: 1 } },
   boundary: {
     name: "Typed AST, the hand-off to code generation",
-    borderRadius: 4,
-    marker: { fillColor: colors.boundary, lineColor: colors.boundaryStroke, lineWidth: 1.5 },
+    text: paper,
+    code: paper,
+    marker: { fillColor: ink, lineColor: ink, lineWidth: 1 },
   },
 }
 
 function point(node: PipelineNode, parent: string | undefined) {
-  const { borderRadius, marker } = styles[node.id === codegenHandoff ? "boundary" : node.kind]
+  const { text, code, marker } = styles[node.id === codegenHandoff ? "boundary" : node.kind]
   return {
     id: node.id,
     parent,
-    custom: { ...markCustom({ title: styles[node.kind].name, value: node.label, details: [node.description] }), code: escapeHtml(node.code) },
-    borderRadius,
+    custom: { ...markCustom({ title: styles[node.kind].name, value: node.label, details: [node.description] }), code: escapeHtml(node.code), text, codeColor: code },
+    borderRadius: 0,
     marker,
   }
 }
@@ -202,7 +195,7 @@ const options: Options = {
           // two rows below its parent instead of one, which leaves room beside its link for the flag, broken onto two lines to fit at 320px
           x: row(branch.from) + 2,
           className: "chart-branch",
-          dataLabels: { linkFormat: `<span style="${codeStyle}">${branch.flag.replace(" ", "<br>")}</span>` },
+          dataLabels: { linkFormat: `<span style="color: ${graphite}; ${codeStyle}">${branch.flag.replace(" ", "<br>")}</span>` },
         },
       ],
       marker: {
@@ -211,14 +204,14 @@ const options: Options = {
         // treegraph reads a percentage of the plot width here, which the marker typings do not allow
         height: "48%" as unknown as number,
         // treegraph turns off the inactive state of the other nodes, so the hovered node lights its outline instead
-        states: { hover: { lineColor: ink } },
+        states: { hover: { lineColor: live } },
       },
-      link: { type: "orthogonal", color: colors.edge, lineWidth: 1, radius: 6, bendAt: rowGap / 2 },
+      link: { type: "orthogonal", color: ink, lineWidth: 1, radius: 0, bendAt: rowGap / 2 },
       collapseButton: { enabled: false },
       // the treegraph type's own point format would otherwise replace the shared one
       tooltip: { pointFormat: markFormat },
       dataLabels: {
-        pointFormat: `{point.custom.value}<br><span style="${codeStyle}">{point.custom.code}</span>`,
+        pointFormat: `<span style="color: {point.custom.text}">{point.custom.value}</span><br><span style="color: {point.custom.codeColor}; ${codeStyle}">{point.custom.code}</span>`,
         linkTextPath: { enabled: false },
         style: { color: ink, fontSize: "12.5px", fontWeight: "normal", textOutline: "none" },
       },

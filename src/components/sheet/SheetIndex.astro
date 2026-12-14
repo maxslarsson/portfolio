@@ -1,0 +1,35 @@
+---
+import Flag from "@/components/sheet/Flag.astro"
+import { SHEET_INDEX, SHEETS, type SheetKey } from "@/lib/drawing"
+
+interface Props {
+  current?: SheetKey
+}
+
+const { current } = Astro.props
+---
+
+<nav aria-label="Sheets">
+  <ul>
+    {
+      SHEET_INDEX.map((key) => (
+        <li>
+          <Flag href={SHEETS[key].href} to={`SH ${SHEETS[key].n}`} current={key === current}>
+            {SHEETS[key].title}
+          </Flag>
+        </li>
+      ))
+    }
+  </ul>
+</nav>
+
+<style>
+  ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 4px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+</style>

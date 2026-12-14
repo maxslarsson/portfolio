@@ -1,0 +1,131 @@
+---
+interface Pin {
+  signal: string
+  mate?: string
+  href?: string
+  contactMethod?: string
+}
+
+interface Props {
+  designator: string
+  name: string
+  pins: Pin[]
+  headers?: [string, string, string?]
+  class?: string
+}
+
+const { designator, name, pins, headers = ["Pin", "Signal", "Mates with"], class: className } = Astro.props
+const hasMate = pins.some((p) => p.mate)
+---
+
+<table class:list={["pinout", className]}>
+  <caption>
+    <span class="code">{designator}</span>
+    <span class="lettering">{name}</span>
+  </caption>
+  <thead>
+    <tr>
+      <th scope="col">{headers[0]}</th>
+      <th scope="col">{headers[1]}</th>
+      {hasMate && <th scope="col">{headers[2]}</th>}
+    </tr>
+  </thead>
+  <tbody>
+    {
+      pins.map(({ signal, mate, href, contactMethod }, i) => (
+        <tr>
+          <td class="code pin">{i + 1}</td>
+          <th scope="row" class="lettering">{signal}</th>
+          {hasMate && (
+            <td class="code">
+              {href ? (
+                <a
+                  class="link"
+                  href={href}
+                  target={href.startsWith("http") ? "_blank" : undefined}
+                  data-contact-link={contactMethod ? "" : undefined}
+                  data-contact-method={contactMethod}
+                >
+                  {mate}
+                </a>
+              ) : (
+                mate
+              )}
+            </td>
+          )}
+        </tr>
+      ))
+    }
+  </tbody>
+</table>
+
+<style>
+  .pinout {
+    width: 100%;
+    border-collapse: collapse;
+    border-bottom: var(--medium) solid var(--color-ink);
+    font-size: 15px;
+  }
+
+  caption {
+    padding-bottom: 8px;
+    border-bottom: var(--medium) solid var(--color-ink);
+    text-align: left;
+  }
+
+  caption .code {
+    margin-right: 10px;
+    font-size: 13px;
+  }
+
+  caption .lettering {
+    font-size: 20px;
+    line-height: 1;
+  }
+
+  th,
+  td {
+    padding: 6px 8px 6px 0;
+    border-bottom: var(--thin) solid var(--color-ink);
+    text-align: left;
+    vertical-align: baseline;
+  }
+
+  thead th {
+    padding-block: 6px 4px;
+    font-family: var(--font-letter);
+    font-size: 11px;
+    font-weight: 400;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-graphite);
+  }
+
+  tbody th {
+    font-size: 17px;
+    line-height: 1.2;
+  }
+
+  .pin {
+    width: 3.5ch;
+    color: var(--color-graphite);
+  }
+
+  tbody tr:last-child > * {
+    border-bottom: 0;
+  }
+
+  a {
+    display: inline-block;
+    padding-block: 3px;
+  }
+
+  @media (max-width: 639px) {
+    .pinout {
+      font-size: 14px;
+    }
+    tbody th {
+      font-size: 16px;
+    }
+  }
+</style>

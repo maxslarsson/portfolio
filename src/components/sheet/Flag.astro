@@ -1,0 +1,110 @@
+---
+import type { HTMLAttributes } from "astro/types"
+
+interface Props extends HTMLAttributes<"a"> {
+  href: string
+  to: string
+  direction?: "out" | "in"
+  current?: boolean
+}
+
+const { to, direction = "out", current = false, class: className, ...rest } = Astro.props
+---
+
+<a
+  class:list={["flag", direction, className]}
+  aria-current={current ? "page" : undefined}
+  {...rest}
+>
+  <span class="to code">{to}</span>
+  <span class="name lettering"><slot /></span>
+  <svg class="point" viewBox="0 0 16 32" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M0 0.6 15 16 0 31.4" vector-effect="non-scaling-stroke" />
+  </svg>
+</a>
+
+<style>
+  .flag {
+    --line: var(--color-ink);
+    --h: 40px;
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: var(--h);
+    max-width: calc(100% - var(--h) / 2);
+    margin-right: calc(var(--h) / 2);
+    padding: 4px 6px 4px 10px;
+    border: var(--medium) solid var(--line);
+    border-right: 0;
+    color: var(--color-ink);
+    text-decoration: none;
+    transition: border-color 160ms var(--ease);
+  }
+
+  .in {
+    flex-direction: row-reverse;
+    margin-right: 0;
+    margin-left: calc(var(--h) / 2);
+    padding: 4px 10px 4px 6px;
+    border-right: var(--medium) solid var(--line);
+    border-left: 0;
+  }
+
+  .point {
+    position: absolute;
+    top: calc(-1 * var(--medium));
+    left: 100%;
+    width: calc(var(--h) / 2);
+    height: calc(100% + 2 * var(--medium));
+    overflow: visible;
+    fill: var(--color-paper);
+    stroke: var(--line);
+    stroke-width: var(--medium);
+    transition: stroke 160ms var(--ease);
+  }
+
+  .in .point {
+    right: 100%;
+    left: auto;
+    scale: -1 1;
+  }
+
+  .to {
+    font-size: 11px;
+    white-space: nowrap;
+    color: var(--color-graphite);
+  }
+
+  .name {
+    font-size: 16px;
+    line-height: 1.1;
+    text-wrap: balance;
+  }
+
+  .flag:hover,
+  .flag:focus-visible {
+    --line: var(--color-live);
+  }
+
+  .flag:focus-visible {
+    outline-offset: 4px;
+  }
+
+  [aria-current="page"] {
+    background: var(--color-ink);
+    color: var(--color-paper);
+  }
+  [aria-current="page"] .to {
+    color: var(--color-paper);
+  }
+  [aria-current="page"] .point {
+    fill: var(--color-ink);
+  }
+
+  @media (min-width: 1024px) {
+    .flag {
+      --h: 32px;
+    }
+  }
+</style>

@@ -1,10 +1,9 @@
 import type { Options } from "highcharts"
 
-export const ink = "#ffffff"
-export const muted = "#a3a3a3"
-const surface = "#000000"
-export const imageFill = "#d4d4d4"
-export const track = "#262626"
+export const ink = "#15181a"
+export const graphite = "#4b5458"
+export const paper = "#f4f6f5"
+export const live = "#c46508"
 
 /** What a point's tooltip shows, as plain text. */
 export interface Mark {
@@ -29,7 +28,7 @@ export const theme: Options = {
   // the accessibility module is not loaded, and this is the documented way to silence its warning
   accessibility: { enabled: false },
   chart: { backgroundColor: "transparent", spacing: [0, 0, 0, 0], style: { fontFamily: "inherit" } },
-  colors: ["#338ced", "#e76624", "#00a888"],
+  colors: [graphite, paper, ink],
   credits: { enabled: false },
   title: { text: undefined },
   legend: {
@@ -38,39 +37,40 @@ export const theme: Options = {
     padding: 0,
     margin: 16,
     itemDistance: 16,
-    symbolRadius: 2,
+    symbolRadius: 0,
     symbolHeight: 11,
     symbolWidth: 11,
-    itemStyle: { color: muted, cursor: "default", fontSize: "13px", fontWeight: "normal" },
+    itemStyle: { color: graphite, cursor: "default", fontSize: "13px", fontWeight: "normal" },
     itemHoverStyle: { color: ink },
   },
   tooltip: {
     outside: true,
-    backgroundColor: "#111111",
-    borderColor: "rgba(255, 255, 255, 0.2)",
-    borderRadius: 6,
+    backgroundColor: paper,
+    borderColor: ink,
+    borderWidth: 1,
+    borderRadius: 0,
     padding: 12,
     shadow: false,
     useHTML: true,
-    style: { color: "rgba(255, 255, 255, 0.75)", fontSize: "13px", lineHeight: "1.45", whiteSpace: "normal", zIndex: 60 },
+    style: { color: ink, fontSize: "13px", lineHeight: "1.45", whiteSpace: "normal", zIndex: 60 },
     headerFormat: "",
     pointFormat: markFormat,
   },
   xAxis: {
     lineWidth: 0,
     tickLength: 0,
-    labels: { align: "left", reserveSpace: false, x: 0, style: { color: muted, fontSize: "13px", whiteSpace: "nowrap" } },
+    labels: { align: "left", reserveSpace: false, x: 0, style: { color: graphite, fontSize: "13px", whiteSpace: "nowrap" } },
   },
   yAxis: { visible: false, min: 0, startOnTick: false, endOnTick: false, maxPadding: 0, reversedStacks: false },
   plotOptions: {
-    series: { inactiveOtherPoints: true, states: { inactive: { opacity: 0.3 } } },
+    series: { states: { inactive: { opacity: 1 } } },
     bar: {
       stacking: "normal",
-      borderRadius: { radius: 4, scope: "point", where: "all" },
-      // a border in the page color draws the gap between stacked segments
-      borderWidth: 2,
-      borderColor: surface,
-      dataLabels: { inside: true, align: "left", x: 6, color: ink, style: { fontSize: "12px", fontWeight: "normal", textOutline: "none" } },
+      borderRadius: 0,
+      borderWidth: 1,
+      borderColor: ink,
+      states: { hover: { brightness: 0, borderColor: live } },
+      dataLabels: { inside: true, align: "left", x: 6, color: paper, style: { fontSize: "12px", fontWeight: "normal", textOutline: "none" } },
     },
   },
 }

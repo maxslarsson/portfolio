@@ -1,0 +1,140 @@
+---
+interface Props {
+  label: string
+  zoneLetters: string[]
+  id?: string
+  class?: string
+}
+
+const { label, zoneLetters, id, class: className } = Astro.props
+const zones = (n: number) => Array.from({ length: n }, (_, i) => n - i)
+---
+
+<section class:list={["sheet", className]} id={id} aria-label={label}>
+  {
+    ["top", "bottom"].map((edge) => (
+      <div class:list={["band", "across", edge]} aria-hidden="true">
+        {zones(8).map((n) => <span class="wide">{n}</span>)}
+        {zones(4).map((n) => <span class="narrow">{n}</span>)}
+      </div>
+    ))
+  }
+  {
+    ["left", "right"].map((edge) => (
+      <div class:list={["band", "down", edge]} aria-hidden="true">
+        {zoneLetters.map((letter) => <span>{letter}</span>)}
+      </div>
+    ))
+  }
+  <div class="field">
+    <slot />
+  </div>
+</section>
+
+<style>
+  .sheet {
+    --m: 18px;
+    --pad: 16px;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    padding: var(--m);
+    border: var(--thin) solid var(--color-ink);
+    background: var(--color-paper);
+  }
+
+  .field {
+    position: relative;
+    display: grid;
+    flex: 1;
+    padding: var(--pad);
+    border: var(--thick) solid var(--color-ink);
+    container-type: inline-size;
+  }
+
+  .band {
+    position: absolute;
+    display: flex;
+    font-family: var(--font-code);
+    font-size: 11px;
+    line-height: 1;
+    color: var(--color-ink);
+  }
+
+  .band span {
+    display: grid;
+    flex: 1;
+    place-items: center;
+  }
+
+  .across {
+    inset-inline: var(--m);
+    height: var(--m);
+  }
+  .across.top {
+    top: 0;
+  }
+  .across.bottom {
+    bottom: 0;
+  }
+  .down {
+    flex-direction: column;
+    inset-block: var(--m);
+    width: var(--m);
+  }
+  .down.left {
+    left: 0;
+  }
+  .down.right {
+    right: 0;
+  }
+
+  .across.top span + span {
+    background: linear-gradient(var(--color-ink), var(--color-ink)) left bottom / var(--thin) 45% no-repeat;
+  }
+  .across.bottom span + span {
+    background: linear-gradient(var(--color-ink), var(--color-ink)) left top / var(--thin) 45% no-repeat;
+  }
+  .down.left span + span {
+    background: linear-gradient(var(--color-ink), var(--color-ink)) right top / 45% var(--thin) no-repeat;
+  }
+  .down.right span + span {
+    background: linear-gradient(var(--color-ink), var(--color-ink)) left top / 45% var(--thin) no-repeat;
+  }
+
+  .band::after {
+    content: "";
+    position: absolute;
+    background: var(--color-ink);
+  }
+  .across::after {
+    left: calc(50% - 1px);
+    width: var(--thick);
+    height: 100%;
+  }
+  .down::after {
+    top: calc(50% - 1px);
+    width: 100%;
+    height: var(--thick);
+  }
+
+  .band .wide {
+    display: none;
+  }
+
+  @media (min-width: 1024px) {
+    .sheet {
+      --m: 26px;
+      --pad: clamp(24px, 2.4vw, 40px);
+    }
+    .band {
+      font-size: 12px;
+    }
+    .band .wide {
+      display: grid;
+    }
+    .band .narrow {
+      display: none;
+    }
+  }
+</style>

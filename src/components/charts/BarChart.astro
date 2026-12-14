@@ -43,7 +43,7 @@ function point({ id, size, label, labelColor, title, value, details }: Segment):
     custom: markCustom({ title, value, details }),
     dataLabels: labelFits ? { enabled: true, format: label, ...(labelColor && { color: labelColor }) } : undefined,
     // a transparent border widens the hover target of a bar too thin to point at
-    ...(narrowestWidth < minTargetPx ? { borderWidth: 16, borderColor: "transparent" } : {}),
+    ...(narrowestWidth < minTargetPx ? { borderWidth: 16, borderColor: "transparent", states: { hover: { borderColor: "transparent" } } } : {}),
   }
 }
 
