@@ -9,7 +9,6 @@ tags:
   - Astro
   - Tailwind
   - Cloudflare
-demoUrl: https://maxlarsson.dev
 repoUrl: https://github.com/maxslarsson/portfolio
 hero:
   type: image
