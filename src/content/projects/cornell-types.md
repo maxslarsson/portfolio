@@ -1,7 +1,7 @@
 ---
 title: "Cornell Types, a Myers-Briggs iOS app"
 summary: "An iOS app for Cornell students to find their Myers-Briggs type and talk about it, built for Cornell AppDev's Fall 2023 Hack Challenge."
-intro: "My first iPhone app, built with five teammates for Cornell AppDev's Fall 2023 Hack Challenge. Cornell students take a short Myers-Briggs quiz, get a hand-drawn bear that matches their type, and post to a feed shared across campus."
+intro: "I built this iPhone app, my first, with two other iOS developers for Cornell AppDev's Fall 2023 Hack Challenge. Cornell students take a short Myers-Briggs quiz, get a hand-drawn bear that matches their type, and post to a shared feed."
 order: 4
 date: 2023-12-06
 thumbnail: ../../assets/thumbnails/cornell-types.png
@@ -17,7 +17,7 @@ hero:
   alt: "A screen recording of the Cornell Types iPhone app in the iOS Simulator: signing up, taking the personality quiz, getting a type, and browsing the stats and profile pages."
 ---
 
-Six of us built it for Cornell AppDev's Fall 2023 Hack Challenge: three on the iOS app, two on the backend, and one designer. I worked on the iOS app with Alvaro Deras and David Lee.
+Alvaro Deras and David Lee were the other two iOS developers. Two more teammates wrote the backend, and one more was our designer.
 
 ![The welcome screen, a quiz question, and a quiz result of ESTJ with a blue bear](../../assets/cornell-types-quiz.png)
 
