@@ -277,10 +277,16 @@ The numbering is data, not copy. `src/lib/drawing.ts` holds the drawing number (
 *Ink underlines that light on contact.* `.link` (and every link in write-up prose) inherits ink, underlines at 1px in `currentColor`, offset 0.22em. Hover and focus turn the underline amber at 2px (160ms).
 
 ### Action links (write-ups)
-*Demo and source, as boxed callouts.* Lettering 17px, min-height 44px, padding 0 14px, a medium ink border (thick on the first, which is the demo when one exists), and a drawn arrow (24 by 10) that slides 3px right on hover. Hover and focus turn the border amber.
+*Demo and source, as boxed callouts.* Lettering 17px, min-height 44px, padding 0 14px, a medium ink border (thick on the `primary` action, which is the demo when one exists), and a drawn arrow (24 by 10) that slides 3px right on hover. Hover and focus turn the border amber.
 
 ### Write-up body
 A project with a `hero` in its frontmatter shows it under the action links as View A: an image at full column width, or a video through the shared video view, each in a thin frame with "View A" lettered before its caption. Prose follows in body style at a 36em measure. Section headings in title style over a medium rule. Every paragraph that holds an image is counted and captioned in 15px lettering, from "View B" when there is a hero and from "View A" when there is not. Images and video sit in a thin frame at full width. Tables run between medium rules with thin row rules, lettered uppercase headers, and a graphite lettered first column. Code blocks have a thin frame with a thick left edge, 15px mono; inline code is mono at 0.88em.
+
+### Contents
+A write-up with three or more sections lists them in the spec column under the facts, as a numbered table: "Contents" lettered at 20px over a medium rule, then one row per section with a graphite mono number and a lettered `.link`, thin rules between rows. Overview, the top of the body, comes first. The section in view fills its row in ink with paper text, like the current sheet's flag. On desktop it rides with the sticky spec column. A click sends `project_section_jumped`.
+
+### Charts
+Highcharts figures in write-ups (`src/components/charts`, themed in `src/lib/charts/theme.ts`) are printed like the rest of the sheet: ink, graphite and paper fills, square corners, thin ink outlines, labels in B612 and code in B612 Mono. A stacked bar tells its parts apart by fill, never by hue. Amber appears only on the outline of the mark under the pointer, and the tooltip is a paper box in a thin ink frame. A chart counts as a View, and its caption is lettered like an image's. In the Flick pipeline, steps take the thick outline, data the thin one, and the typed-AST hand-off is filled in ink.
 
 ### Video view
 `ViewVideo.astro` draws every video: the cold flow footage on sheet 2 and video heroes on write-ups. The frame takes the poster's aspect ratio and is capped at min(36rem, 75svh) tall, so a phone recording sits centred at a readable size. Its one `<button>`: lettering 15px, paper ground, medium ink border, at least 72 by 40, in the frame's bottom-right corner. Hidden until the script runs; hover and keyboard focus turn the border amber. The video plays only while half of it is on screen, starts paused under reduced motion, pauses if the visitor switches to reduced motion, and stays paused once the visitor pauses it. On write-ups a toggle sends `project_video_toggled`.
