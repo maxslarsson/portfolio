@@ -6,10 +6,12 @@
 	"main": "@astrojs/cloudflare/entrypoints/server",
 
 	"routes": [
-		{ "pattern": "maxlarsson.dev", "custom_domain": true }
+		{ "pattern": "maxlarsson.dev", "custom_domain": true },
+		// branch previews only, as <branch>.preview.maxlarsson.dev
+		{ "pattern": "preview.maxlarsson.dev", "custom_domain": true, "previews_enabled": true, "enabled": false }
 	],
 	"workers_dev": false,
-	"preview_urls": true,
+	"preview_urls": false,
 
 	"assets": {
 		"directory": "./dist",

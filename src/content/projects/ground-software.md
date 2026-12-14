@@ -1,6 +1,7 @@
 ---
 title: "Cornell Rocketry Ground Software"
 summary: "The web interface Cornell Rocketry used to watch telemetry, run launch procedures, and command the rocket and fill station at IREC 2025."
+intro: "The website Cornell Rocketry used to fuel and launch our rocket at IREC 2025. It shows live telemetry, sends commands to the rocket and fill station, and walks operators through launch one step at a time to make it harder to open the wrong valve."
 order: 1
 date: 2025-06-10
 thumbnail: ../../assets/thumbnails/ground-software.jpg
@@ -11,11 +12,13 @@ tags:
   - Go
   - InfluxDB
 repoUrl: https://github.com/cornellrocketryteam/Ground-Software24-25/tree/main/ground-server
+hero:
+  type: video
+  src: /videos/ground-software.mp4
+  poster: ../../assets/ground-software-poster.jpg
+  alt: "Drone and pad camera footage of a cold flow test in the snow, next to the telemetry dashboard showing tank pressure dropping as the main valve opens"
+  caption: "A cold flow test in February 2025: drone and pad cameras next to the live dashboard as the main valve opens and tank pressure falls."
 ---
-
-<video autoplay muted loop playsinline poster="/videos/ground-software.jpg" src="/videos/ground-software.mp4" aria-label="Drone and pad camera footage of a cold flow test in the snow, next to the telemetry dashboard showing tank pressure dropping as the main valve opens"></video>
-
-*A cold flow test in February 2025: drone and pad cameras next to the live dashboard as the main valve opens and tank pressure falls.*
 
 As a sophomore on Cornell Rocketry's software subteam, I built the interface our team used on the ground: one web app for watching telemetry, commanding the rocket and the fill station, and walking through launch procedures. We used it to fill and launch our rocket at the Intercollegiate Rocket Engineering Competition in June 2025.
 

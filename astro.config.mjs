@@ -8,6 +8,8 @@ import tailwindcss from '@tailwindcss/vite';
 
 import icon from 'astro-icon';
 
+import sitemap from '@astrojs/sitemap';
+
 // https://astro.build/config
 export default defineConfig({
   site: 'https://maxlarsson.dev',
@@ -18,7 +20,7 @@ export default defineConfig({
     provider: cacheCloudflare()
   },
 
-  integrations: [icon()],
+  integrations: [icon(), sitemap()],
   vite: {
     plugins: [tailwindcss()]
   },
