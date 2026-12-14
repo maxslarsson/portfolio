@@ -1,6 +1,8 @@
 export const SITE = {
   title: "Max Larsson",
-  description: "Max Larsson's personal portfolio website.",
+  tagline: "Embedded and Flight Software, Cornell CS",
+  description:
+    "Max Larsson is a Cornell computer science senior on Anduril's flight software platform team, with projects in embedded Linux, compilers and rocketry software.",
 }
 
 export const LINKS = [

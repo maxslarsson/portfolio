@@ -5,11 +5,12 @@ import headshot from "@/assets/headshot.png"
 import Galaxy from "@/components/Galaxy.astro"
 import { SITE, SOCIALS } from "@/consts"
 import PageLayout from "@/layouts/PageLayout.astro"
+import { homeGraph } from "@/lib/structured-data"
 
 
 ---
 
-<PageLayout>
+<PageLayout graph={homeGraph()}>
   <Galaxy />
 
   <section class="relative min-h-svh w-full">
