@@ -1,7 +1,7 @@
 ---
 import BarChart from "./BarChart.astro"
 import { flashMiB, formatMiB, imageSizesMiB, markId, mib, share } from "@/lib/charts/fill-station"
-import { imageFill, muted, track } from "@/lib/charts/theme"
+import { graphite, ink, paper } from "@/lib/charts/theme"
 
 const image = imageSizesMiB["2026–27"].image
 const rest = flashMiB - image
@@ -17,7 +17,7 @@ const ofFlash = (size: number) => `${share(size, flashMiB)} of the ${mib(flashMi
   stacks={[
     {
       name: "Whole image",
-      color: imageFill,
+      color: ink,
       segments: [
         {
           id: markId("2026–27", "image"),
@@ -26,13 +26,12 @@ const ofFlash = (size: number) => `${share(size, flashMiB)} of the ${mib(flashMi
           details: [ofFlash(image)],
           size: image,
           label: share(image, flashMiB),
-          labelColor: "#0b0b0b",
         },
       ],
     },
     {
       name: "Rest of the flash",
-      color: track,
+      color: paper,
       segments: [
         {
           id: "rest",
@@ -41,7 +40,7 @@ const ofFlash = (size: number) => `${share(size, flashMiB)} of the ${mib(flashMi
           details: [ofFlash(rest), "The bootloaders and unused space"],
           size: rest,
           label: mib(rest),
-          labelColor: muted,
+          labelColor: graphite,
         },
       ],
     },

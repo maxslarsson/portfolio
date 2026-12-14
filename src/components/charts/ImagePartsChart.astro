@@ -1,16 +1,18 @@
 ---
 import BarChart from "./BarChart.astro"
 import { change, formatMiB, imageSizesMiB, markId, mib, share } from "@/lib/charts/fill-station"
+import { graphite, ink, paper } from "@/lib/charts/theme"
 
 const years = ["2025–26", "2026–27"] as const
 const parts = [
-  { part: "kernel", name: "Kernel" },
-  { part: "rootfs", name: "Root filesystem" },
-  { part: "other", name: "Other" },
+  { part: "kernel", name: "Kernel", color: graphite, labelColor: paper },
+  { part: "rootfs", name: "Root filesystem", color: paper, labelColor: ink },
+  { part: "other", name: "Other", color: ink, labelColor: paper },
 ] as const
 
-const stacks = parts.map(({ part, name }) => ({
+const stacks = parts.map(({ part, name, color, labelColor }) => ({
   name,
+  color,
   segments: years.map((year, row) => {
     const { kernel, rootfs, image } = imageSizesMiB[year]
     const size = { kernel, rootfs, other: image - kernel - rootfs }[part]
@@ -18,7 +20,7 @@ const stacks = parts.map(({ part, name }) => ({
     const details = [`${share(size, image)} of the ${mib(image)} image`]
     if (part === "other") details.push("The image minus its kernel and root filesystem")
     else if (previous) details.push(change(imageSizesMiB[previous][part], size, previous))
-    return { id: markId(year, part), title: `${name}, ${year}`, value: mib(size), details, size, label: formatMiB(size) }
+    return { id: markId(year, part), title: `${name}, ${year}`, value: mib(size), details, size, label: formatMiB(size), labelColor }
   }),
 }))
 ---
