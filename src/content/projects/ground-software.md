@@ -1,5 +1,5 @@
 ---
-title: "Cornell Rocketry Ground Software"
+title: "Cornell Rocketry's launch control web app"
 summary: "The web interface Cornell Rocketry used to watch telemetry, run launch procedures, and command the rocket and fill station at IREC 2025."
 intro: "The website Cornell Rocketry used to fuel and launch our rocket at IREC 2025. It shows live telemetry, sends commands to the rocket and fill station, and walks operators through launch one step at a time to make it harder to open the wrong valve."
 order: 1
