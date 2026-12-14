@@ -176,6 +176,9 @@ async function shareCard() {
 const outputs: { path: string; render: () => Promise<Buffer> }[] = [
   { path: "public/favicon.ico", render: async () => ico(await rasterize(32).png().toBuffer(), 32) },
   { path: "public/apple-touch-icon.png", render: () => tile(180, 132) },
+  { path: "public/icon-192.png", render: () => tile(192, 140) },
+  { path: "public/icon-512.png", render: () => tile(512, 376) },
+  { path: "public/icon-maskable-512.png", render: () => tile(512, 368) },
   { path: "public/og.png", render: async () => sharp(Buffer.from(await shareCard())).png().toBuffer() },
 ]
 
