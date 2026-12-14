@@ -20,7 +20,6 @@ hero:
 
 import FlashChart from "@/components/charts/FlashChart.astro"
 import ImagePartsChart from "@/components/charts/ImagePartsChart.astro"
-import StockImageChart from "@/components/charts/StockImageChart.astro"
 import { flashMiB, imageSizesMiB as size, mib } from "@/lib/charts/fill-station"
 
 At our 2025 competition the fill station, the computer that loads nitrous into the rocket, started crashing at random. It was a Raspberry Pi running Raspberry Pi OS, and it had never done this in testing. It only happened at the competition, which is the worst place for it. Our best guess afterwards is overheating, but we still do not know for sure. Heat testing is now on our pre-competition checklist, since a lab in upstate New York is a poor stand-in for the Texas desert in June.
@@ -60,10 +59,6 @@ The build also checks its own work. It verifies the pin configuration against th
 This year's work was on the kernel and on modernizing how we use Nix. We went through the kernel config and removed everything the board does not have, which cut the kernel to less than half its size even as the root filesystem grew.
 
 <ImagePartsChart />
-
-The stock Raspberry Pi OS image we ran in 2024–25 is so much larger than either MixOS image that it needs a chart of its own.
-
-<StockImageChart />
 
 The SK-AM64B has [{mib(flashMiB)} of flash](https://github.com/cornellrocketryteam/Software26-27/blob/5ed96414880f6397e4fc4c10265464c52b2c4b74/nix/mixos-modules/fill-station-base/ospi-image/default.nix#L1), and the whole system now takes up under a third of it.
 
