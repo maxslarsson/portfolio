@@ -252,5 +252,8 @@ const options: Options = {
 </style>
 
 <script>
-  Promise.all([import("@/lib/charts/draw"), import("@/lib/charts/treegraph")]).then(([{ drawCharts }]) => drawCharts("flick-pipeline"))
+  import type { ChartMount } from "@/lib/charts/draw"
+  Promise.all([import("@/lib/charts/draw"), import("@/lib/charts/treegraph")]).then(([{ drawChart }]) =>
+    document.querySelectorAll<ChartMount>("[data-flick-pipeline]").forEach(drawChart),
+  )
 </script>
