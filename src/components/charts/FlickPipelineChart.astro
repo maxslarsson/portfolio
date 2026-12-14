@@ -1,0 +1,257 @@
+---
+import type { Options } from "highcharts"
+import { escapeHtml, ink, markCustom, markFormat, muted } from "@/lib/charts/theme"
+
+interface PipelineNode {
+  id: string
+  kind: "stage" | "artifact"
+  label: string
+  code: string
+  description: string
+}
+
+const pipeline: PipelineNode[] = [
+  {
+    id: "source-file",
+    kind: "artifact",
+    label: "Source file",
+    code: "factorial.fl",
+    description:
+      "The program you write, saved as a plain text file like factorial.fl.",
+  },
+  {
+    id: "lexer",
+    kind: "stage",
+    label: "Lexer",
+    code: "Lexer::lex",
+    description:
+      "Reads the program one character at a time and groups the characters into tokens, like keywords, names, numbers and symbols. If it finds a character it doesn't recognize, it says where.",
+  },
+  {
+    id: "tokens",
+    kind: "artifact",
+    label: "Tokens",
+    code: "Vec<Token>",
+    description:
+      "The program as a flat list of tokens, in order. Line breaks stay in the list, because in Flick a new line ends a statement.",
+  },
+  {
+    id: "parser",
+    kind: "stage",
+    label: "Parser",
+    code: "parse_program",
+    description:
+      "Builds a tree out of the tokens: functions, the statements inside them, and the expressions inside those. It stops at the first syntax error.",
+  },
+  {
+    id: "ast",
+    kind: "artifact",
+    label: "AST",
+    code: "ast::Program",
+    description:
+      "The tree the parser builds, called an abstract syntax tree. Names and numbers in it are still just text.",
+  },
+  {
+    id: "typer",
+    kind: "stage",
+    label: "Typer",
+    code: "type_program",
+    description:
+      "Checks that every value has the right type and every name is defined. It reads all the function signatures before any function body, so a function can call one defined further down the file.",
+  },
+  {
+    id: "typed-ast",
+    kind: "artifact",
+    label: "Typed AST",
+    code: "TypedProgram",
+    description:
+      "The same tree with a type attached to every expression. Everything after this point can trust that the types are right.",
+  },
+  {
+    id: "code-generator",
+    kind: "stage",
+    label: "Code generator",
+    code: "compile",
+    description:
+      "Turns the typed tree into LLVM IR, the low-level code that the LLVM toolkit optimizes and compiles. It checks each function as it builds it.",
+  },
+  {
+    id: "llvm-ir",
+    kind: "artifact",
+    label: "LLVM IR",
+    code: "LLVMModuleRef",
+    description:
+      "The program in LLVM IR, still in memory.",
+  },
+  {
+    id: "optimizer",
+    kind: "stage",
+    label: "Optimizer",
+    code: "optimize",
+    description:
+      "Has LLVM rewrite the program so it runs faster. The -O flag picks how hard it tries, from -O0 (not at all) to -O3, and the default is -O1.",
+  },
+  {
+    id: "optimized-ir",
+    kind: "artifact",
+    label: "Optimized IR",
+    code: "LLVMModuleRef",
+    description:
+      "The same program after optimization. With --emit llvm-ir, the compiler writes this out as text and stops here.",
+  },
+  {
+    id: "target-machine",
+    kind: "stage",
+    label: "Target machine",
+    code: "to_file",
+    description:
+      "Has LLVM translate the optimized program into machine code for your computer's processor. With --emit asm, it writes the result out as readable assembly in factorial.s instead.",
+  },
+  {
+    id: "object-file",
+    kind: "artifact",
+    label: "Object file",
+    code: "flick.o",
+    description:
+      "Machine code that isn't a runnable program yet. The compiler normally writes it to a temporary folder you never see, but --emit obj saves it as factorial.o and stops here.",
+  },
+  {
+    id: "linker",
+    kind: "stage",
+    label: "Linker",
+    code: "cc",
+    description:
+      "Runs cc, your system's C compiler, to link the object file and the C standard library into a program you can run.",
+  },
+  {
+    id: "executable",
+    kind: "artifact",
+    label: "Executable",
+    code: "factorial",
+    description:
+      "The finished program, named after the source file. Run it with ./factorial.",
+  },
+]
+
+const branch = {
+  from: "optimized-ir",
+  flag: "--emit llvm-ir",
+  node: {
+    id: "textual-ir",
+    kind: "artifact",
+    label: "Textual IR",
+    code: "factorial.ll",
+    description:
+      "The optimized program written out as readable LLVM IR in factorial.ll. Useful when debugging the compiler.",
+  } satisfies PipelineNode,
+}
+
+const codegenHandoff = "typed-ast"
+
+const colors = {
+  edge: "#6b6b6b",
+  artifact: "#1f1f1f",
+  stage: "#000000",
+  stageStroke: "#737373",
+  boundary: "#0d2747",
+  boundaryStroke: "#338ced",
+}
+const codeStyle = `color: ${muted}; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 10.5px`
+
+const nodeHeight = 38
+const rowGap = 12
+const legendHeight = 52
+
+const styles = {
+  stage: { name: "Step", borderRadius: nodeHeight / 2, marker: { fillColor: colors.stage, lineColor: colors.stageStroke, lineWidth: 1 } },
+  artifact: { name: "Data", borderRadius: 4, marker: { fillColor: colors.artifact, lineColor: colors.artifact, lineWidth: 1 } },
+  boundary: {
+    name: "Typed AST, the hand-off to code generation",
+    borderRadius: 4,
+    marker: { fillColor: colors.boundary, lineColor: colors.boundaryStroke, lineWidth: 1.5 },
+  },
+}
+
+function point(node: PipelineNode, parent: string | undefined) {
+  const { borderRadius, marker } = styles[node.id === codegenHandoff ? "boundary" : node.kind]
+  return {
+    id: node.id,
+    parent,
+    custom: { ...markCustom({ title: styles[node.kind].name, value: node.label, details: [node.description] }), code: escapeHtml(node.code) },
+    borderRadius,
+    marker,
+  }
+}
+
+const row = (id: string) => pipeline.findIndex((node) => node.id === id) + 1
+const height = legendHeight + pipeline.length * (nodeHeight + rowGap) - rowGap
+const options: Options = {
+  chart: { inverted: true, height },
+  legend: { alignColumns: false },
+  xAxis: { visible: false },
+  series: [
+    // a treegraph has one legend entry for all its nodes, so series with no points show the node styles instead
+    ...Object.values(styles).map(({ name, marker }) => ({ type: "scatter" as const, name, data: [], marker: { symbol: "square", radius: 6, ...marker } })),
+    {
+      type: "treegraph",
+      showInLegend: false,
+      data: [
+        ...pipeline.map((node, i) => point(node, pipeline[i - 1]?.id)),
+        {
+          ...point(branch.node, branch.from),
+          // two rows below its parent instead of one, which leaves room beside its link for the flag, broken onto two lines to fit at 320px
+          x: row(branch.from) + 2,
+          className: "chart-branch",
+          dataLabels: { linkFormat: `<span style="${codeStyle}">${branch.flag.replace(" ", "<br>")}</span>` },
+        },
+      ],
+      marker: {
+        symbol: "rect",
+        width: nodeHeight,
+        // treegraph reads a percentage of the plot width here, which the marker typings do not allow
+        height: "48%" as unknown as number,
+        // treegraph turns off the inactive state of the other nodes, so the hovered node lights its outline instead
+        states: { hover: { lineColor: ink } },
+      },
+      link: { type: "orthogonal", color: colors.edge, lineWidth: 1, radius: 6, bendAt: rowGap / 2 },
+      collapseButton: { enabled: false },
+      // the treegraph type's own point format would otherwise replace the shared one
+      tooltip: { pointFormat: markFormat },
+      dataLabels: {
+        pointFormat: `{point.custom.value}<br><span style="${codeStyle}">{point.custom.code}</span>`,
+        linkTextPath: { enabled: false },
+        style: { color: ink, fontSize: "12.5px", fontWeight: "normal", textOutline: "none" },
+      },
+    },
+  ],
+}
+---
+
+<figure data-chart="flick-pipeline" data-flick-pipeline>
+  <div class="mx-auto max-w-104 noscript:hidden" style={`height: ${height}px`} data-options={JSON.stringify(options)}></div>
+  <figcaption>The Flick compiler’s stages and the data each one passes to the next, from a source file to an executable</figcaption>
+</figure>
+
+<style>
+  /* treegraph shows a pointer for collapsing a node on click, which draw.ts blocks */
+  figure :global(.highcharts-point) {
+    cursor: default;
+  }
+
+  /* only the nodes have tooltips. A treegraph draws its links as paths directly in the series group, and the --emit flag is a link's label */
+  figure :global(.highcharts-treegraph-series > path),
+  figure :global(.highcharts-data-labels) {
+    pointer-events: none;
+  }
+
+  /* treegraph has no dashStyle option for links */
+  figure :global(.highcharts-treegraph-series > .chart-branch) {
+    stroke-dasharray: 4 3;
+  }
+</style>
+
+<script>
+  Promise.all([import("@/lib/charts/draw"), import("@/lib/charts/treegraph")]).then(([{ drawChart }]) =>
+    document.querySelectorAll<HTMLElement>("[data-flick-pipeline]").forEach(drawChart),
+  )
+</script>
