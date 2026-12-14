@@ -9,7 +9,6 @@ tags:
   - Swift
   - UIKit
   - iOS
-demoUrl: https://youtu.be/UM2jyaVaaSg
 repoUrl: https://github.com/maxslarsson/cornell-types-frontend
 hero:
   type: video

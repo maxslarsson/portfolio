@@ -21,26 +21,22 @@ export interface ProjectAction {
   variant: "primary" | "outline"
 }
 
-const YOUTUBE_HOSTS = new Set(["youtu.be", "youtube.com", "www.youtube.com"])
-
 export function projectActions({ demoUrl, demoLabel, repoUrl }: ProjectData): ProjectAction[] {
   const actions: ProjectAction[] = []
   if (demoUrl) {
-    const youtube = YOUTUBE_HOSTS.has(new URL(demoUrl).hostname)
     actions.push({
       href: demoUrl,
-      label: demoLabel ?? (youtube ? "Watch the demo on YouTube" : "Open the live site"),
-      icon: youtube ? "akar-icons:youtube-fill" : "akar-icons:globe",
+      label: demoLabel ?? "Open the live site",
+      icon: "akar-icons:globe",
       event: "project_demo_clicked",
       variant: "primary",
     })
   }
   if (repoUrl) {
-    const github = new URL(repoUrl).hostname === "github.com"
     actions.push({
       href: repoUrl,
-      label: github ? "View the source on GitHub" : "View the source code",
-      icon: github ? "akar-icons:github-fill" : "akar-icons:link-out",
+      label: "View the source on GitHub",
+      icon: "akar-icons:github-fill",
       event: "project_repository_clicked",
       variant: "outline",
     })
