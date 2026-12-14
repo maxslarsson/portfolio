@@ -1,6 +1,8 @@
 ---
 import { Font } from "astro:assets"
 import PostHog from "@/components/posthog.astro"
+import ogImage from "@/assets/og.png"
+import { SITE } from "@/consts"
 
 interface Props {
   title: string
@@ -14,6 +16,10 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site)
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1" />
 <meta name="generator" content={Astro.generator} />
+<link rel="icon" href="/favicon.ico" sizes="32x32" />
+<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+<link rel="manifest" href="/manifest.webmanifest" />
 <link rel="canonical" href={canonicalURL} />
 <link rel="sitemap" href="/sitemap-index.xml" />
 
@@ -24,6 +30,15 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site)
 <meta property="og:url" content={canonicalURL} />
 <meta property="og:title" content={title} />
 <meta property="og:description" content={description} />
+<meta property="og:site_name" content={SITE.title} />
+<meta property="og:image" content={new URL(ogImage.src, Astro.site)} />
+<meta property="og:image:width" content={String(ogImage.width)} />
+<meta property="og:image:height" content={String(ogImage.height)} />
+<meta
+  property="og:image:alt"
+  content="Max Larsson lettered on a mechanical drawing sheet, dimensioned as flight and embedded software, with the drawing number maxlarsson.dev."
+/>
+<meta name="twitter:card" content="summary_large_image" />
 
 <Font cssVariable="--font-atkinson" preload />
 
