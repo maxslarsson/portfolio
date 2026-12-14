@@ -18,6 +18,7 @@ export interface ProjectAction {
   label: string
   icon: string
   event: "project_demo_clicked" | "project_repository_clicked"
+  variant: "primary" | "outline"
 }
 
 export function projectActions({ demoUrl, demoLabel, repoUrl }: ProjectData): ProjectAction[] {
@@ -28,6 +29,7 @@ export function projectActions({ demoUrl, demoLabel, repoUrl }: ProjectData): Pr
       label: demoLabel ?? "Open the live site",
       icon: "akar-icons:globe",
       event: "project_demo_clicked",
+      variant: "primary",
     })
   }
   if (repoUrl) {
@@ -36,6 +38,7 @@ export function projectActions({ demoUrl, demoLabel, repoUrl }: ProjectData): Pr
       label: "View the source on GitHub",
       icon: "akar-icons:github-fill",
       event: "project_repository_clicked",
+      variant: "outline",
     })
   }
   return actions

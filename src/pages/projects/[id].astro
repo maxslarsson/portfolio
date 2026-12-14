@@ -25,8 +25,12 @@ const { title, summary, intro, date, hero } = project.data
 const actions = projectActions(project.data)
 const { Content } = await render(project)
 
-const outlineButton =
-  "group flex items-center gap-2 rounded-sm border px-3 py-1.5 text-xs transition md:text-sm lg:text-base border-white/25 hover:bg-white/15 hover:text-white"
+const actionButton =
+  "group flex items-center gap-2 rounded-sm border px-3 py-1.5 text-xs transition md:text-sm lg:text-base focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+const actionVariants = {
+  primary: "border-white bg-white text-black hover:opacity-75",
+  outline: "border-white/25 hover:bg-white/15 hover:text-white",
+}
 const navCard =
   "group flex items-center gap-3 rounded-lg border p-4 transition border-white/20 hover:bg-white/10 hover:text-white"
 ---
@@ -48,8 +52,8 @@ const navCard =
     <p class="mt-3 sm:text-lg">{intro}</p>
     {actions.length > 0 && (
       <div data-project-actions class="mt-5 flex flex-wrap gap-2">
-        {actions.map(({ href, label, icon, event }) => (
-          <a href={href} target="_blank" data-event={event} class={outlineButton}><Icon name={icon} class="size-4" />{label}</a>
+        {actions.map(({ href, label, icon, event, variant }) => (
+          <a href={href} target="_blank" data-event={event} class:list={[actionButton, actionVariants[variant]]}><Icon name={icon} class="size-4" />{label}</a>
         ))}
       </div>
     )}
