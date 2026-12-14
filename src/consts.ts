@@ -5,7 +5,7 @@ export const SITE = {
 
 export const LINKS = [
   { text: "Home", href: "/" },
-  { text: "Projects", href: "/projects" },
+  { text: "Projects", href: "/projects/" },
 ]
 
 export const SOCIALS = [
