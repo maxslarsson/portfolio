@@ -27,7 +27,9 @@ const { plug, of, prev, next } = Astro.props
 const { project, sheet, minutes } = plug
 const { title, summary, intro, date, tags, hero } = project.data
 const actions = projectActions(project.data)
-const { Content } = await render(project)
+const { Content, headings } = await render(project)
+const h2s = headings.filter(({ depth }) => depth === 2)
+const sections = h2s.length >= 3 ? [{ slug: "overview", text: "Overview" }, ...h2s] : []
 ---
 
 <PageLayout title={title} description={summary}>
@@ -45,9 +47,9 @@ const { Content } = await render(project)
           {
             actions.length > 0 && (
               <ul data-project-actions class="actions">
-                {actions.map(({ href, label, event }) => (
+                {actions.map(({ href, label, event, variant }) => (
                   <li>
-                    <a href={href} target="_blank" data-event={event} class="action lettering">
+                    <a href={href} target="_blank" data-event={event} class:list={["action lettering", variant]}>
                       {label}
                       <svg viewBox="0 0 24 10" aria-hidden="true">
                         <path d="M0 5H17" />
@@ -84,9 +86,24 @@ const { Content } = await render(project)
             <div><dt>Date</dt><dd class="code">{isoDate(date)}</dd></div>
             <div><dt>Reading</dt><dd class="code">{minutes} MIN</dd></div>
           </dl>
+          {
+            sections.length > 0 && (
+              <nav class="toc" aria-labelledby="contents" data-contents>
+                <p id="contents" class="lettering">Contents</p>
+                <ol>
+                  {sections.map(({ slug, text }, i) => (
+                    <li>
+                      <span class="code">{i + 1}</span>
+                      <a class="link lettering" href={`#${slug}`}>{text}</a>
+                    </li>
+                  ))}
+                </ol>
+              </nav>
+            )
+          }
         </aside>
 
-        <article class:list={["body", { "after-hero": hero }]}>
+        <article id="overview" class:list={["body", { "after-hero": hero }]}>
           <Content />
         </article>
 
@@ -107,6 +124,22 @@ const { Content } = await render(project)
   document.querySelectorAll<HTMLAnchorElement>("[data-project-actions] [data-event]").forEach((link) => {
     link.addEventListener("click", () => captureProjectEvent(link.dataset.event as ProjectEvent, {}))
   })
+
+  const contents = document.querySelector("[data-contents]")
+  if (contents) {
+    const links = [...contents.querySelectorAll("a")]
+    const targets = links.map((link) => document.getElementById(link.hash.slice(1))!)
+    const updateCurrent = () => {
+      const atEnd = scrollY + innerHeight >= document.documentElement.scrollHeight - 1
+      // 2px of slack so a heading an anchor jump just landed on counts as reached
+      const current = atEnd ? targets.length - 1 : targets.findLastIndex((target) => target.getBoundingClientRect().top <= 2)
+      links.forEach((link, i) => (link.ariaCurrent = i === current ? "true" : null))
+    }
+    addEventListener("scroll", updateCurrent, { passive: true })
+    addEventListener("resize", updateCurrent)
+    updateCurrent()
+    links.forEach((link, i) => link.addEventListener("click", () => captureProjectEvent("project_section_jumped", { section_id: targets[i].id })))
+  }
 </script>
 
 <style>
@@ -167,7 +200,7 @@ const { Content } = await render(project)
     text-decoration: none;
     transition: border-color 160ms var(--ease);
   }
-  .actions li:first-child .action {
+  .action.primary {
     border-width: var(--thick);
   }
   .action svg {
@@ -208,6 +241,52 @@ const { Content } = await render(project)
   .facts dd {
     margin: 0;
     font-size: 15px;
+  }
+
+  .toc {
+    margin-top: 28px;
+  }
+  .toc p {
+    margin: 0;
+    padding-bottom: 8px;
+    border-bottom: var(--medium) solid var(--color-ink);
+    font-size: 20px;
+    line-height: 1;
+  }
+  .toc ol {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-bottom: var(--medium) solid var(--color-ink);
+  }
+  .toc li {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    padding: 6px 8px 6px 0;
+    border-bottom: var(--thin) solid var(--color-ink);
+    transition: background-color 160ms var(--ease), color 160ms var(--ease);
+  }
+  .toc li:last-child {
+    border-bottom: 0;
+  }
+  .toc li:has([aria-current="true"]) {
+    padding-left: 8px;
+    background: var(--color-ink);
+    color: var(--color-paper);
+  }
+  .toc .code {
+    width: 3.5ch;
+    flex: none;
+    font-size: 15px;
+    color: var(--color-graphite);
+  }
+  .toc li:has([aria-current="true"]) .code {
+    color: inherit;
+  }
+  .toc a {
+    font-size: 17px;
+    line-height: 1.2;
   }
 
   .continue {
@@ -366,6 +445,26 @@ const { Content } = await render(project)
   }
   .body :global(tbody tr:last-child > *) {
     border-bottom: 0;
+  }
+
+  .body :global(figure) {
+    max-width: none;
+    margin-block: 1.8em;
+    counter-increment: view;
+  }
+  .body :global(figcaption) {
+    max-width: 62ch;
+    margin-top: 10px;
+    font-size: 15px;
+    line-height: 1.5;
+  }
+  .body :global(figcaption)::before {
+    content: "View " counter(view, upper-alpha);
+    margin-right: 8px;
+    font-family: var(--font-letter);
+    font-size: 16px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
   }
 
   .body :global(ul),
