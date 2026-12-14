@@ -185,8 +185,10 @@ function point(node: PipelineNode, parent: string | undefined) {
 
 const row = (id: string) => pipeline.findIndex((node) => node.id === id) + 1
 const height = legendHeight + pipeline.length * (nodeHeight + rowGap) - rowGap
+const caption = "The Flick compiler’s stages and the data each one passes to the next, from a source file to an executable"
 const options: Options = {
   accessibility: { typeDescription: "Flowchart" },
+  lang: { accessibility: { defaultChartTitle: caption } },
   chart: { inverted: true, height },
   legend: { alignColumns: false },
   xAxis: { visible: false },
@@ -231,7 +233,7 @@ const options: Options = {
 
 <figure data-chart="flick-pipeline" data-flick-pipeline>
   <div class="mx-auto max-w-104 noscript:hidden" style={`height: ${height}px`} data-options={JSON.stringify(options)}></div>
-  <figcaption>The Flick compiler’s stages and the data each one passes to the next, from a source file to an executable</figcaption>
+  <figcaption>{caption}</figcaption>
 </figure>
 
 <style>
