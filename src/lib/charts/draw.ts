@@ -1,4 +1,5 @@
 import Highcharts from "highcharts/esm/highcharts.js"
+import "highcharts/esm/modules/accessibility.js"
 import { captureProjectEvent } from "@/lib/analytics"
 import { theme } from "./theme.ts"
 
@@ -17,7 +18,15 @@ export function drawChart(figure: HTMLElement) {
   }
   const mount = figure.querySelector<HTMLElement>("[data-options]")!
   const options: Highcharts.Options = JSON.parse(mount.dataset.options!)
-  // a chart only shows data, so clicks stop here and Highcharts' click actions, such as hiding a series from the legend, never run
+  // a chart only shows data, so clicks stop here and Highcharts' click actions, such as hiding a series from the legend, never run. The legend is not offered to screen readers as buttons either
   mount.addEventListener("click", (event) => event.stopPropagation(), { capture: true })
-  Highcharts.chart(mount, Highcharts.merge(options, { plotOptions: { series: { point: { events } } } }))
+  const caption = figure.querySelector("figcaption")!.textContent!
+  Highcharts.chart(
+    mount,
+    Highcharts.merge(options, {
+      lang: { accessibility: { defaultChartTitle: caption } },
+      legend: { accessibility: { enabled: false } },
+      plotOptions: { series: { point: { events } } },
+    }),
+  )
 }

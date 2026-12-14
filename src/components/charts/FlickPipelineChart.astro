@@ -186,6 +186,7 @@ function point(node: PipelineNode, parent: string | undefined) {
 const row = (id: string) => pipeline.findIndex((node) => node.id === id) + 1
 const height = legendHeight + pipeline.length * (nodeHeight + rowGap) - rowGap
 const options: Options = {
+  accessibility: { typeDescription: "Flowchart" },
   chart: { inverted: true, height },
   legend: { alignColumns: false },
   xAxis: { visible: false },
@@ -194,6 +195,7 @@ const options: Options = {
     ...Object.values(styles).map(({ name, marker }) => ({ type: "scatter" as const, name, data: [], marker: { symbol: "square", radius: 6, ...marker } })),
     {
       type: "treegraph",
+      accessibility: { descriptionFormat: "Compiler pipeline, {series.points.length} nodes" },
       showInLegend: false,
       data: [
         ...pipeline.map((node, i) => point(node, pipeline[i - 1]?.id)),

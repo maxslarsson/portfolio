@@ -25,9 +25,14 @@ export const markFormat =
   `{#each point.custom.details}<span style="display: block; margin-top: 6px">{this}</span>{/each}` +
   `</div>`
 
+const markText = "{point.custom.title}, {point.custom.value}{#each point.custom.details}. {this}{/each}"
+
 export const theme: Options = {
-  // the accessibility module is not loaded, and this is the documented way to silence its warning
-  accessibility: { enabled: false },
+  accessibility: {
+    // the arrow keys step through every point in one order. Otherwise left and right switch series, and with reversedStacks off, right goes left
+    keyboardNavigation: { seriesNavigation: { mode: "serialize" } },
+    point: { descriptionFormat: markText },
+  },
   chart: { backgroundColor: "transparent", spacing: [0, 0, 0, 0], style: { fontFamily: "inherit" } },
   colors: ["#338ced", "#e76624", "#00a888"],
   credits: { enabled: false },
@@ -57,11 +62,12 @@ export const theme: Options = {
     pointFormat: markFormat,
   },
   xAxis: {
+    accessibility: { enabled: false },
     lineWidth: 0,
     tickLength: 0,
     labels: { align: "left", reserveSpace: false, x: 0, style: { color: muted, fontSize: "13px", whiteSpace: "nowrap" } },
   },
-  yAxis: { visible: false, min: 0, startOnTick: false, endOnTick: false, maxPadding: 0, reversedStacks: false },
+  yAxis: { accessibility: { enabled: false }, visible: false, min: 0, startOnTick: false, endOnTick: false, maxPadding: 0, reversedStacks: false },
   plotOptions: {
     series: { inactiveOtherPoints: true, states: { inactive: { opacity: 0.3 } } },
     bar: {
