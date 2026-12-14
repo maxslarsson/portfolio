@@ -20,11 +20,8 @@ const { title, description = SITE.description, graph } = Astro.props
   class="overflow-y-scroll antialiased motion-safe:scroll-smooth scheme-dark bg-black text-white/75"
 >
   <head>
-    <BaseHead
-      title={title ? `${title} | ${SITE.title}` : `${SITE.title} | ${SITE.tagline}`}
-      description={description}
-      graph={graph}
-    />
+    <BaseHead title={title ? `${title} | ${SITE.title}` : `${SITE.title} | ${SITE.tagline}`} description={description} />
+    {graph && <script type="application/ld+json" set:html={JSON.stringify(graph)} />}
   </head>
   <body class="flex min-h-dvh flex-col">
     <Header />

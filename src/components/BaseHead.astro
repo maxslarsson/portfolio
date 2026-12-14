@@ -1,5 +1,4 @@
 ---
-import type { Graph } from "schema-dts"
 import { Font } from "astro:assets"
 import PostHog from "@/components/posthog.astro"
 import ogImage from "@/assets/og.png"
@@ -8,10 +7,9 @@ import { SITE } from "@/consts"
 interface Props {
   title: string
   description: string
-  graph?: Graph
 }
 
-const { title, description, graph } = Astro.props
+const { title, description } = Astro.props
 const canonicalURL = new URL(Astro.url.pathname, Astro.site)
 ---
 
@@ -41,7 +39,6 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site)
   content="Max Larsson lettered on a mechanical drawing sheet, dimensioned as flight and embedded software, with the drawing number maxlarsson.dev."
 />
 <meta name="twitter:card" content="summary_large_image" />
-{graph && <script type="application/ld+json" set:html={JSON.stringify(graph)} />}
 
 <Font cssVariable="--font-atkinson" preload />
 
