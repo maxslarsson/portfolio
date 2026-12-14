@@ -36,7 +36,7 @@ Data reaches the browser over a WebSocket. Go services on the ground computer in
 
 <!-- ![The admin login dialog, a single password field over the dimmed dashboard](../../assets/ground-password.png) -->
 
-Anyone on the network could open the dashboard, and that was intended. Sending a command to a fuelled rocket needed to be a different matter, so the controls and conops pages sit behind an operator password.
+Anyone on the network could open the dashboard, and that was intended. Sending a command to a fueled rocket needed to be a different matter, so the controls pages sit behind an operator password.
 
 The app uses Next.js Server Actions for this. The function that sends a command runs only on the server, and the first thing it does is check for a valid session, so the browser never talks to the rocket or the fill station directly. The password is compared on the server against a value in the server's environment, and the fill station's address and the client certificate for its gRPC link never reach the browser. Hiding a button in the UI would not have been enough, because anyone can call an endpoint by hand.
 
