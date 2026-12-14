@@ -41,7 +41,7 @@ const navCard =
 <PageLayout title={title} description={summary}>
   <Container class="pt-36 pb-5 motion-safe:animate-fade-up" data-project-id={project.id}>
     <a
-      href="/projects"
+      href="/projects/"
       class="group flex w-fit items-center gap-1.5 rounded-sm border p-1.5 text-sm transition-colors border-white/20 hover:bg-white/10 hover:text-white"
     >
       <Arrow class="rotate-180" />
@@ -71,14 +71,14 @@ const navCard =
         <Content />
       </article>
       <nav class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-        <a href={`/projects/${prev.id}`} class={navCard}>
+        <a href={`/projects/${prev.id}/`} class={navCard}>
           <Arrow class="rotate-180" />
           <div>
             <div class="text-sm uppercase">Prev</div>
             <div class="mt-3 font-semibold text-white">{prev.data.title}</div>
           </div>
         </a>
-        <a href={`/projects/${next.id}`} class:list={[navCard, "justify-between text-right"]}>
+        <a href={`/projects/${next.id}/`} class:list={[navCard, "justify-between text-right"]}>
           <div>
             <div class="text-sm uppercase">Next</div>
             <div class="mt-3 font-semibold text-white">{next.data.title}</div>
