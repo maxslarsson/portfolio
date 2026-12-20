@@ -3,6 +3,7 @@
   "extends": ["config:recommended"],
   "timezone": "America/New_York",
   "minimumReleaseAge": "7 days",
+  "automergeType": "branch",
   "nix": {
     "enabled": true
   },
