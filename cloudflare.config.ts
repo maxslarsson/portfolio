@@ -9,7 +9,6 @@ export default defineConfig({
 
     domains: [
       { hostname: 'maxlarsson.dev', production: true, previews: false },
-      // branch previews only, as <branch>.preview.maxlarsson.dev
       { hostname: 'preview.maxlarsson.dev', production: false, previews: true }
     ],
 
