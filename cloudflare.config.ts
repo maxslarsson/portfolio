@@ -8,12 +8,10 @@ export default defineConfig({
     compatibilityFlags: ['global_fetch_strictly_public'],
 
     domains: [
-      'maxlarsson.dev',
+      { hostname: 'maxlarsson.dev', production: true, previews: false },
       // branch previews only, as <branch>.preview.maxlarsson.dev
       { hostname: 'preview.maxlarsson.dev', production: false, previews: true }
     ],
-    workersDev: false,
-    previewUrls: false,
 
     assets: {
       notFoundHandling: '404-page'
